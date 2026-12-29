@@ -1,0 +1,19 @@
+{
+  "name": "paper-wings-library",
+  "version": "2.0.0",
+  "description": "Paper Wings Library — Cloud-connected Direct-to-Amazon Bookstore & Publisher Studio",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "bun build src/app.js --outfile=public/assets/app.js --target=browser --minify",
+    "start": "node server.js",
+    "check": "node --check server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "firebase-admin": "^13.2.0"
+  },
+  "devDependencies": {
+    "firebase": "^11.6.0"
+  }
+}

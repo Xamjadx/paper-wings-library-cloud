@@ -1,0 +1,198 @@
+{
+  "entities": {
+    "Book": {
+      "title": "Book",
+      "description": "A published book listed in the Paper Wings Library direct-to-Amazon catalog.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique document ID for the book.",
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the publisher who created this book.",
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "description": "Primary title of the book.",
+          "maxLength": 220
+        },
+        "author": {
+          "type": "string",
+          "description": "Author name.",
+          "maxLength": 140
+        },
+        "category": {
+          "type": "string",
+          "description": "Built-in category key or custom:<name> category key.",
+          "maxLength": 80
+        },
+        "description": {
+          "type": "string",
+          "description": "Book synopsis or description.",
+          "maxLength": 4000
+        },
+        "coverImage": {
+          "type": "string",
+          "description": "Validated HTTPS cover image URL or compressed JPEG/PNG data URI.",
+          "maxLength": 350000
+        },
+        "paperbackUrl": {
+          "type": "string",
+          "description": "Validated HTTPS Amazon URL for the paperback edition.",
+          "maxLength": 1000
+        },
+        "paperbackPrice": {
+          "type": "string",
+          "description": "Formatted paperback price string (e.g. $14.99).",
+          "maxLength": 40
+        },
+        "kindleUrl": {
+          "type": "string",
+          "description": "Validated HTTPS Amazon URL for the Kindle eBook edition.",
+          "maxLength": 1000
+        },
+        "kindlePrice": {
+          "type": "string",
+          "description": "Formatted Kindle price string (e.g. $4.99).",
+          "maxLength": 40
+        },
+        "age": {
+          "type": "string",
+          "description": "Target audience or age range.",
+          "maxLength": 60
+        },
+        "pages": {
+          "type": "string",
+          "description": "Page count.",
+          "maxLength": 30
+        },
+        "bookLang": {
+          "type": "string",
+          "description": "Language of the book text.",
+          "maxLength": 60
+        },
+        "isbn": {
+          "type": "string",
+          "description": "ISBN-10 or ISBN-13.",
+          "maxLength": 40
+        },
+        "published": {
+          "type": "string",
+          "description": "Publication year or date string.",
+          "maxLength": 20
+        },
+        "badge": {
+          "type": "string",
+          "description": "Optional highlight badge (e.g. New Release).",
+          "maxLength": 40
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Whether the book is featured first in catalog sorting."
+        },
+        "sortOrder": {
+          "type": "integer",
+          "description": "Manual publisher ordering index."
+        },
+        "title_ar": { "type": "string", "maxLength": 220 },
+        "description_ar": { "type": "string", "maxLength": 4000 },
+        "title_fr": { "type": "string", "maxLength": 220 },
+        "description_fr": { "type": "string", "maxLength": 4000 },
+        "title_de": { "type": "string", "maxLength": 220 },
+        "description_de": { "type": "string", "maxLength": 4000 },
+        "title_zh": { "type": "string", "maxLength": 220 },
+        "description_zh": { "type": "string", "maxLength": 4000 },
+        "title_hi": { "type": "string", "maxLength": 220 },
+        "description_hi": { "type": "string", "maxLength": 4000 },
+        "createdAt": {
+          "type": "integer",
+          "description": "Creation epoch timestamp in milliseconds."
+        },
+        "updatedAt": {
+          "type": "integer",
+          "description": "Last update epoch timestamp in milliseconds."
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "title",
+        "author",
+        "category",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Public branding, social links, custom logo, and custom categories for Paper Wings Library.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Brand title displayed in the header and hero.",
+          "maxLength": 80
+        },
+        "subtitle": {
+          "type": "string",
+          "description": "Brand subtitle displayed under the brand title.",
+          "maxLength": 80
+        },
+        "customLogoData": {
+          "type": "string",
+          "description": "Optional compressed custom logo data URI or HTTPS URL.",
+          "maxLength": 350000
+        },
+        "amazon": {
+          "type": "string",
+          "description": "Amazon Author Page URL.",
+          "maxLength": 500
+        },
+        "instagram": {
+          "type": "string",
+          "description": "Instagram profile URL.",
+          "maxLength": 500
+        },
+        "pinterest": {
+          "type": "string",
+          "description": "Pinterest profile URL.",
+          "maxLength": 500
+        },
+        "youtube": {
+          "type": "string",
+          "description": "YouTube channel URL.",
+          "maxLength": 500
+        },
+        "customCategories": {
+          "type": "array",
+          "description": "Custom publisher-defined category names (max 50)."
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "Firebase Auth UID of the publisher who last updated settings.",
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "integer",
+          "description": "Last update epoch timestamp in milliseconds."
+        }
+      },
+      "required": ["name", "subtitle", "customCategories", "updatedBy", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/books/{bookId}": {
+      "schema": "Book",
+      "description": "Publicly readable catalog of Paper Wings Library books; writable only by the verified library owner."
+    },
+    "/settings/store": {
+      "schema": "StoreSettings",
+      "description": "Singleton public storefront settings document; readable by visitors, writable only by the verified library owner."
+    }
+  }
+}

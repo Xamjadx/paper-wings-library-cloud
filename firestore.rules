@@ -1,0 +1,180 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// - Collection /books/{bookId} (ID: ^[a-zA-Z0-9_-]{1,80}$) ->
+//   fields: id (string, immutable, == bookId), ownerId (string, immutable, == request.auth.uid on create),
+//   title (string, 1..220), author (string, 1..140), category (string, 1..80), description (string, 0..4000),
+//   coverImage (string, empty | http(s) URL <= 2048 | base64 image data URI <= 350000),
+//   paperbackUrl (string, empty | http(s) URL <= 1000), paperbackPrice (string, 0..40),
+//   kindleUrl (string, empty | http(s) URL <= 1000), kindlePrice (string, 0..40),
+//   at least one of paperbackUrl or kindleUrl non-empty,
+//   age (string, 0..60), pages (string, 0..30), bookLang (string, 0..60),
+//   isbn (string, 0..40), published (string, 0..20), badge (string, 0..40),
+//   featured (bool), sortOrder (int, 0..100000),
+//   title_ar/fr/de/zh/hi (string, 0..220), description_ar/fr/de/zh/hi (string, 0..4000),
+//   createdAt (int, immutable, > 0), updatedAt (int, >= createdAt).
+// - Document /settings/store ->
+//   fields: name (string, 1..80), subtitle (string, 1..80),
+//   customLogoData (string, empty | http(s) URL <= 2048 | base64 image data URI <= 350000),
+//   amazon/instagram/pinterest/youtube (string, empty | http(s) URL <= 500),
+//   customCategories (list, size <= 50), updatedBy (string, 1..128, == request.auth.uid), updatedAt (int, > 0).
+//
+// Access Matrix:
+// - /books/{bookId}:
+//   get, list: public read-only storefront catalog (no PII stored);
+//   create: verified owner (amjad.pro.use@gmail.com) with ownerId == request.auth.uid, id == bookId, valid schema;
+//   update: verified owner with id, ownerId, createdAt immutable and valid schema;
+//   delete: verified owner.
+// - /settings/store:
+//   get: public read-only storefront branding/categories (no PII stored);
+//   list: denied;
+//   create, update: verified owner with updatedBy == request.auth.uid and valid schema;
+//   delete: denied.
+// - All other paths: denied by default.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner() {
+      return isAuthenticated()
+        && request.auth.token.email == 'amjad.pro.use@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptionalHttpUrl(val, maxLen) {
+      return val is string && (
+        val.size() == 0
+        || (val.size() <= maxLen && (val.matches('^https://.*') || val.matches('^http://.*')))
+      );
+    }
+
+    function isValidCoverOrLogo(val) {
+      return val is string && (
+        val.size() == 0
+        || (val.size() <= 2048 && (val.matches('^https://.*') || val.matches('^http://.*')))
+        || (val.size() <= 350000 && val.matches('^data:image/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$'))
+      );
+    }
+
+    function isValidBook(data, bookId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'title', 'author', 'category', 'description',
+          'coverImage', 'paperbackUrl', 'paperbackPrice', 'kindleUrl', 'kindlePrice',
+          'age', 'pages', 'bookLang', 'isbn', 'published', 'badge',
+          'featured', 'sortOrder',
+          'title_ar', 'description_ar', 'title_fr', 'description_fr',
+          'title_de', 'description_de', 'title_zh', 'description_zh',
+          'title_hi', 'description_hi',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'title', 'author', 'category', 'description',
+          'coverImage', 'paperbackUrl', 'paperbackPrice', 'kindleUrl', 'kindlePrice',
+          'age', 'pages', 'bookLang', 'isbn', 'published', 'badge',
+          'featured', 'sortOrder',
+          'title_ar', 'description_ar', 'title_fr', 'description_fr',
+          'title_de', 'description_de', 'title_zh', 'description_zh',
+          'title_hi', 'description_hi',
+          'createdAt', 'updatedAt'
+        ])
+        && data.id is string
+        && data.id == bookId
+        && data.id.matches('^[a-zA-Z0-9_-]{1,80}$')
+        && isBoundedString(data.ownerId, 1, 128)
+        && isBoundedString(data.title, 1, 220)
+        && isBoundedString(data.author, 1, 140)
+        && isBoundedString(data.category, 1, 80)
+        && isBoundedString(data.description, 0, 4000)
+        && isValidCoverOrLogo(data.coverImage)
+        && isOptionalHttpUrl(data.paperbackUrl, 1000)
+        && isOptionalHttpUrl(data.kindleUrl, 1000)
+        && (data.paperbackUrl.size() > 0 || data.kindleUrl.size() > 0)
+        && isBoundedString(data.paperbackPrice, 0, 40)
+        && isBoundedString(data.kindlePrice, 0, 40)
+        && isBoundedString(data.age, 0, 60)
+        && isBoundedString(data.pages, 0, 30)
+        && isBoundedString(data.bookLang, 0, 60)
+        && isBoundedString(data.isbn, 0, 40)
+        && isBoundedString(data.published, 0, 20)
+        && isBoundedString(data.badge, 0, 40)
+        && data.featured is bool
+        && data.sortOrder is int
+        && data.sortOrder >= 0
+        && data.sortOrder <= 100000
+        && isBoundedString(data.title_ar, 0, 220)
+        && isBoundedString(data.description_ar, 0, 4000)
+        && isBoundedString(data.title_fr, 0, 220)
+        && isBoundedString(data.description_fr, 0, 4000)
+        && isBoundedString(data.title_de, 0, 220)
+        && isBoundedString(data.description_de, 0, 4000)
+        && isBoundedString(data.title_zh, 0, 220)
+        && isBoundedString(data.description_zh, 0, 4000)
+        && isBoundedString(data.title_hi, 0, 220)
+        && isBoundedString(data.description_hi, 0, 4000)
+        && data.createdAt is int
+        && data.createdAt > 0
+        && data.updatedAt is int
+        && data.updatedAt >= data.createdAt;
+    }
+
+    function isValidStoreSettings(data) {
+      return data.keys().hasAll([
+          'name', 'subtitle', 'customLogoData',
+          'amazon', 'instagram', 'pinterest', 'youtube',
+          'customCategories', 'updatedBy', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'subtitle', 'customLogoData',
+          'amazon', 'instagram', 'pinterest', 'youtube',
+          'customCategories', 'updatedBy', 'updatedAt'
+        ])
+        && isBoundedString(data.name, 1, 80)
+        && isBoundedString(data.subtitle, 1, 80)
+        && isValidCoverOrLogo(data.customLogoData)
+        && isOptionalHttpUrl(data.amazon, 500)
+        && isOptionalHttpUrl(data.instagram, 500)
+        && isOptionalHttpUrl(data.pinterest, 500)
+        && isOptionalHttpUrl(data.youtube, 500)
+        && data.customCategories is list
+        && data.customCategories.size() <= 50
+        && isBoundedString(data.updatedBy, 1, 128)
+        && data.updatedAt is int
+        && data.updatedAt > 0;
+    }
+
+    match /books/{bookId} {
+      allow get, list: if true;
+      allow create: if isOwner()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidBook(request.resource.data, bookId);
+      allow update: if isOwner()
+        && areImmutableFieldsUnchanged(['id', 'ownerId', 'createdAt'])
+        && isValidBook(request.resource.data, bookId);
+      allow delete: if isOwner();
+    }
+
+    match /settings/store {
+      allow get: if true;
+      allow list: if false;
+      allow create, update: if isOwner()
+        && request.resource.data.updatedBy == request.auth.uid
+        && isValidStoreSettings(request.resource.data);
+      allow delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

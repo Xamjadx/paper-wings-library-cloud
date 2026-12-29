@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "default": "stone-tesla-ntpdm",
+    "production": "stone-tesla-ntpdm"
+  }
+}

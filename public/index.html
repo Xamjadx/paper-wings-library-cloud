@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Paper Wings Library — Official Direct-to-Amazon Bookstore</title>
+  <meta name="description" content="Paper Wings Library — Meaningful children's stories, character values, emotional empathy, and thoughtful reading available directly on Amazon in Paperback and Kindle editions." />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+  <!-- Open Graph & Twitter Card SEO -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Paper Wings Library" />
+  <meta property="og:title" content="Paper Wings Library — Stories Crafted to Take Flight" />
+  <meta property="og:description" content="Curated children's stories, character values, and thoughtful reading available directly on Amazon." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Paper Wings Library — Official Bookstore" />
+  <meta name="twitter:description" content="Curated Paperback & Kindle eBook releases fulfilled directly by Amazon." />
+
+  <!-- Dynamic JSON-LD Book Catalog Schema -->
+  <script id="pwl-jsonld" type="application/ld+json">{}</script>
+
+  <!-- Multi-Script Google Fonts: EN/FR/DE, AR, ZH, HI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@700&family=Noto+Serif+SC:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: '#1B3252',
+            amberWing: '#E89D2D',
+            burntOrange: '#D36B2A',
+            parchment: '#FAF7F2',
+            cream: '#F3EDE2',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root,
+    [data-theme='light'] {
+      --bg-page: #FAF7F2;
+      --bg-section: #F3EDE2;
+      --bg-card: #FFFFFF;
+      --bg-elevated: #FAF7F2;
+      --border-soft: #E6DDD0;
+      --text-heading: #1B3252;
+      --text-body: #526071;
+      --text-muted: #6E7E94;
+      --accent-primary: #D36B2A;
+      --accent-primary-hover: #BA5A1E;
+      --accent-gold: #E89D2D;
+      --accent-soft-bg: #FDF4E7;
+      --header-bg: rgba(250, 247, 242, 0.93);
+      --shimmer-a: #EDE5D8;
+      --shimmer-b: #F7F2EA;
+      --shadow-card: 0 10px 30px -12px rgba(27, 50, 82, 0.08), 0 2px 8px -2px rgba(27, 50, 82, 0.04);
+      --shadow-book: 0 16px 32px -12px rgba(27, 50, 82, 0.25), 0 4px 10px -4px rgba(27, 50, 82, 0.12);
+    }
+
+    [data-theme='dark'] {
+      --bg-page: #0E1A2B;
+      --bg-section: #1C304A;
+      --bg-card: #15253B;
+      --bg-elevated: #111F33;
+      --border-soft: #27405F;
+      --text-heading: #F4EFE6;
+      --text-body: #A9B8CA;
+      --text-muted: #8496AE;
+      --accent-primary: #E07B3C;
+      --accent-primary-hover: #F0AC43;
+      --accent-gold: #F0AC43;
+      --accent-soft-bg: rgba(240, 172, 67, 0.14);
+      --header-bg: rgba(14, 26, 43, 0.93);
+      --shimmer-a: #1C304A;
+      --shimmer-b: #243C5B;
+      --shadow-card: 0 12px 32px -12px rgba(0, 0, 0, 0.5);
+      --shadow-book: 0 18px 36px -12px rgba(0, 0, 0, 0.65);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-body);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      line-height: 1.75;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .font-display {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      letter-spacing: -0.01em;
+    }
+    html[lang='ar'] body { font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; line-height: 1.82; }
+    html[lang='ar'] .font-display { font-family: 'Amiri', Georgia, serif; letter-spacing: 0; }
+    html[lang='zh'] body { font-family: 'Noto Sans SC', system-ui, sans-serif; line-height: 1.8; }
+    html[lang='zh'] .font-display { font-family: 'Noto Serif SC', serif; letter-spacing: 0.02em; }
+    html[lang='hi'] body { font-family: 'Noto Sans Devanagari', system-ui, sans-serif; line-height: 1.82; }
+    html[lang='hi'] .font-display { font-family: 'Noto Serif Devanagari', serif; letter-spacing: 0; }
+
+    .surface-page { background-color: var(--bg-page); }
+    .surface-section { background-color: var(--bg-section); }
+    .surface-card { background-color: var(--bg-card); box-shadow: var(--shadow-card); }
+    .surface-elevated { background-color: var(--bg-elevated); }
+    .surface-accent-soft { background-color: var(--accent-soft-bg); }
+    .border-theme { border-color: var(--border-soft); }
+    .text-heading { color: var(--text-heading); }
+    .text-body { color: var(--text-body); }
+    .text-muted { color: var(--text-muted); }
+    .text-accent { color: var(--accent-primary); }
+    .text-gold { color: var(--accent-gold); }
+
+    .btn-primary {
+      background-color: var(--accent-primary);
+      color: #FFFFFF;
+      transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+    .btn-primary:hover { background-color: var(--accent-primary-hover); }
+
+    .header-glass {
+      background-color: var(--header-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .book-cover-frame {
+      aspect-ratio: 2 / 3;
+      box-shadow: var(--shadow-book);
+    }
+    .book-spine-overlay {
+      background: linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.22) 0%,
+        rgba(255, 255, 255, 0.22) 5%,
+        rgba(0, 0, 0, 0.08) 9%,
+        rgba(255, 255, 255, 0) 15%
+      );
+    }
+
+    @keyframes shimmerSlide {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .shimmer {
+      background: linear-gradient(90deg, var(--shimmer-a) 25%, var(--shimmer-b) 50%, var(--shimmer-a) 75%);
+      background-size: 200% 100%;
+      animation: shimmerSlide 1.5s infinite linear;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .theme-input {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-soft);
+      color: var(--text-heading);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .theme-input::placeholder { color: var(--text-muted); }
+    .theme-input:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px rgba(211, 107, 42, 0.16);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-amber-200 selection:text-navy">
+
+  <!-- ==================== STICKY HEADER ==================== -->
+  <header class="sticky top-0 z-40 header-glass border-b border-theme">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-20 gap-2 sm:gap-4">
+        <!-- Brand Lockup -->
+        <a href="#top" class="flex items-center gap-2.5 sm:gap-3 shrink-0 min-w-0">
+          <div id="headerLogoContainer" class="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center shrink-0"></div>
+          <div class="leading-tight min-w-0">
+            <div class="flex items-center gap-2">
+              <span id="headerBrandName" class="font-display text-base sm:text-xl font-bold text-heading tracking-wide truncate">PAPER WINGS</span>
+              <span id="headerCountBadge" class="px-2 py-0.5 rounded-full surface-section border border-theme text-[11px] font-bold text-heading shrink-0">0</span>
+            </div>
+            <span id="headerBrandSub" class="block text-[10px] sm:text-[11px] font-bold tracking-[0.2em] uppercase text-accent truncate">LIBRARY</span>
+          </div>
+        </a>
+
+        <!-- Desktop Live Search -->
+        <div class="hidden lg:flex flex-1 max-w-md mx-4">
+          <div class="relative w-full">
+            <svg class="w-4 h-4 text-muted absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
+            </svg>
+            <input
+              id="desktopSearchInput"
+              type="search"
+              data-i18n-placeholder="searchPlaceholder"
+              placeholder="Search by title, author, ISBN, or category..."
+              class="w-full ps-10 pe-4 py-2.5 text-sm rounded-xl theme-input"
+            />
+          </div>
+        </div>
+
+        <!-- Right Controls -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <!-- 6-Language Dropdown -->
+          <div class="relative" id="langDropdownWrapper">
+            <button
+              id="langDropdownBtn"
+              type="button"
+              aria-haspopup="true"
+              aria-expanded="false"
+              class="inline-flex items-center gap-1.5 px-3 min-h-[44px] rounded-xl surface-card border border-theme text-xs sm:text-sm font-bold text-heading hover:border-burntOrange transition-all"
+            >
+              <svg class="w-4 h-4 text-accent shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 100-18 9 9 0 000 18z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 014 9 14.5 14.5 0 01-4 9 14.5 14.5 0 01-4-9 14.5 14.5 0 014-9z" />
+              </svg>
+              <span id="currentLangLabel">English</span>
+              <svg class="w-3.5 h-3.5 text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+
+            <div
+              id="langDropdownMenu"
+              class="hidden absolute end-0 mt-2 w-44 rounded-2xl surface-card border border-theme shadow-xl py-1.5 z-50"
+            ></div>
+          </div>
+
+          <!-- Eye-Comfort Theme Toggle -->
+          <button
+            id="themeToggleBtn"
+            type="button"
+            class="w-11 h-11 rounded-xl surface-card border border-theme flex items-center justify-center text-heading hover:border-burntOrange transition-all"
+            aria-label="Toggle Theme"
+          >
+            <svg id="themeIconSun" class="w-5 h-5 text-gold hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364 6.364l-1.414-1.414M7.05 7.05L5.636 5.636m12.728 0l-1.414 1.414M7.05 16.95l-1.414 1.414M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <svg id="themeIconMoon" class="w-5 h-5 text-heading" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+          </button>
+
+          <!-- Authenticated Owner Controls (Strictly hidden for public visitors) -->
+          <div id="ownerHeaderControls" class="hidden flex items-center gap-1.5 sm:gap-2">
+            <button
+              id="visitorPreviewBtn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3 min-h-[44px] rounded-xl surface-card border border-theme text-xs sm:text-sm font-semibold text-body hover:text-heading hover:border-burntOrange transition-all"
+              data-i18n-title="visitorViewTitle"
+            >
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+              <span class="hidden md:inline" data-i18n="visitorView">Visitor View</span>
+            </button>
+
+            <button
+              id="openStudioHeaderBtn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3.5 min-h-[44px] rounded-xl btn-primary text-xs sm:text-sm font-semibold shadow-sm"
+            >
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+              </svg>
+              <span class="hidden sm:inline" data-i18n="manageLibrary">Publisher Studio</span>
+            </button>
+
+            <button
+              id="signOutHeaderBtn"
+              type="button"
+              class="inline-flex items-center justify-center px-3 min-h-[44px] rounded-xl surface-card border border-theme text-xs font-semibold text-muted hover:text-rose-500 transition-colors"
+              data-i18n="signOut"
+            >
+              Sign Out
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile / Tablet Live Search -->
+      <div class="pb-3 lg:hidden">
+        <div class="relative w-full">
+          <svg class="w-4 h-4 text-muted absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
+          </svg>
+          <input
+            id="mobileSearchInput"
+            type="search"
+            data-i18n-placeholder="searchPlaceholder"
+            placeholder="Search..."
+            class="w-full ps-10 pe-4 py-2.5 text-sm rounded-xl theme-input"
+          />
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== HERO SECTION ==================== -->
+  <section id="top" class="relative overflow-hidden border-b border-theme surface-section">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-8 space-y-5">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full surface-card border border-theme text-xs font-semibold text-accent">
+            <span class="w-2 h-2 rounded-full bg-amberWing"></span>
+            <span data-i18n="heroBadge">Official Direct-to-Amazon Bookstore</span>
+          </div>
+
+          <h1 class="font-display text-3xl sm:text-5xl lg:text-[3.3rem] font-bold text-heading leading-[1.2]" data-i18n="heroTitle">
+            Stories Crafted to Take Flight, Fulfilled Directly by Amazon
+          </h1>
+
+          <p class="text-body text-base sm:text-lg max-w-2xl leading-relaxed" data-i18n="heroSubtitle">
+            Welcome to Paper Wings Library — a calm, eye-comfortable reading space showcasing official Kindle eBook and Paperback releases available directly on Amazon.
+          </p>
+
+          <!-- Live Counters -->
+          <div class="pt-2 flex flex-wrap items-center gap-3 sm:gap-4">
+            <div class="flex items-center gap-3 px-4 py-2.5 rounded-2xl surface-card border border-theme">
+              <span id="heroBookCount" class="font-display text-2xl sm:text-3xl font-bold text-heading leading-none">0</span>
+              <span class="text-xs font-semibold text-muted uppercase tracking-wider" data-i18n="booksPublished">Books Published</span>
+            </div>
+            <div class="flex items-center gap-3 px-4 py-2.5 rounded-2xl surface-card border border-theme">
+              <span id="heroCategoryCount" class="font-display text-2xl sm:text-3xl font-bold text-heading leading-none">0</span>
+              <span class="text-xs font-semibold text-muted uppercase tracking-wider" data-i18n="activeShelves">Active Categories</span>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-medium text-muted px-1">
+              <svg class="w-4 h-4 text-accent shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+              </svg>
+              <span data-i18n="heroAmazonNote">Direct purchase on Amazon</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hero Emblem Card -->
+        <div class="hidden lg:flex lg:col-span-4 justify-center">
+          <div class="p-7 rounded-3xl surface-card border border-theme flex flex-col items-center text-center max-w-xs w-full">
+            <div id="heroLogoContainer" class="w-36 h-32 flex items-center justify-center mb-3"></div>
+            <div id="heroBrandTitle" class="font-display text-2xl font-bold text-heading tracking-wider">PAPER WINGS</div>
+            <div id="heroBrandSub" class="text-xs font-bold tracking-[0.28em] uppercase text-accent mt-0.5">LIBRARY</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== CATALOG & SHELVES ==================== -->
+  <main id="catalog" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+      <div>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-heading" data-i18n="libraryShelves">Library Shelves</h2>
+        <p id="catalogCountText" class="text-sm text-muted mt-1"></p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="inline-flex items-center p-1 rounded-xl surface-card border border-theme">
+          <button id="viewGridBtn" type="button" class="inline-flex items-center gap-1.5 px-3 min-h-[38px] rounded-lg text-xs font-semibold transition-all">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+            </svg>
+            <span data-i18n="viewGrid">Grid</span>
+          </button>
+          <button id="viewShelvesBtn" type="button" class="inline-flex items-center gap-1.5 px-3 min-h-[38px] rounded-lg text-xs font-semibold transition-all">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+            </svg>
+            <span data-i18n="viewShelves">Category Shelves</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <label for="sortSelect" class="text-xs font-semibold uppercase tracking-wider text-muted hidden sm:inline" data-i18n="sortBy">Sort by</label>
+          <select id="sortSelect" class="theme-input rounded-xl px-3.5 min-h-[44px] text-xs sm:text-sm font-medium">
+            <option value="featured" data-i18n="sortFeatured">Featured &amp; Curated</option>
+            <option value="newest" data-i18n="sortNewest">Newest Added</option>
+            <option value="title-asc" data-i18n="sortTitle">Title: A–Z</option>
+            <option value="price-asc" data-i18n="sortPriceLow">Price: Low to High</option>
+            <option value="price-desc" data-i18n="sortPriceHigh">Price: High to Low</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div id="categoryPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-4 mb-6"></div>
+    <div id="catalogContainer"></div>
+
+    <!-- Serene Empty State -->
+    <div id="emptyShelfState" class="hidden text-center py-14 sm:py-20 px-6 surface-card rounded-3xl border border-theme">
+      <div id="emptyLogoContainer" class="w-28 h-24 mx-auto flex items-center justify-center mb-4"></div>
+      <h3 class="font-display text-2xl sm:text-3xl font-bold text-heading" data-i18n="emptyTitle">New Releases Arriving Soon</h3>
+      <p id="emptyDescOwner" class="hidden text-sm sm:text-base text-body mt-2 max-w-md mx-auto" data-i18n="emptyDescOwner"></p>
+      <p id="emptyDescVisitor" class="text-sm sm:text-base text-body mt-2 max-w-md mx-auto" data-i18n="emptyDescVisitor"></p>
+      <div id="emptyShelfOwnerAction" class="hidden mt-6">
+        <button id="emptyAddFirstBookBtn" type="button" class="inline-flex items-center gap-2 px-6 min-h-[48px] rounded-xl btn-primary text-sm font-semibold shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+          </svg>
+          <span data-i18n="addFirstBook">Add Your First Book</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- No Match State -->
+    <div id="noSearchMatchState" class="hidden text-center py-14 px-6 surface-card rounded-3xl border border-theme">
+      <h3 class="font-display text-xl font-bold text-heading" data-i18n="noMatchTitle">No matching books found</h3>
+      <p class="text-sm text-muted mt-1" data-i18n="noMatchDesc">Try adjusting your search keywords or switching back to all categories.</p>
+      <button id="clearFiltersBtn" type="button" class="mt-5 px-5 min-h-[44px] rounded-xl btn-primary text-sm font-semibold" data-i18n="clearFilters">
+        Clear Search &amp; Filters
+      </button>
+    </div>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-theme surface-section mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-muted">
+      <div class="flex items-center gap-3">
+        <div id="footerLogoContainer" class="w-9 h-9 flex items-center justify-center shrink-0"></div>
+        <p class="font-medium text-body" data-i18n="footerNote">Paper Wings Library — All books are fulfilled directly through Amazon.</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-4 text-xs font-semibold">
+        <div id="footerSocialLinks" class="flex flex-wrap items-center gap-3"></div>
+        <!-- Discreet Low-Opacity Owner Lock Button -->
+        <button
+          id="ownerLockBtn"
+          type="button"
+          class="w-11 h-11 rounded-xl flex items-center justify-center text-muted opacity-35 hover:opacity-100 hover:text-accent transition-all"
+          title="Publisher Studio"
+          aria-label="Publisher Studio Sign-In"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== FLOATING VISITOR PREVIEW EXIT PILL ==================== -->
+  <div id="visitorPreviewBar" class="fixed bottom-5 end-5 z-50 hidden">
+    <button
+      id="exitVisitorPreviewBtn"
+      type="button"
+      class="inline-flex items-center gap-2 px-4 min-h-[44px] rounded-full bg-navy text-white text-xs font-semibold shadow-xl border border-white/20 hover:bg-burntOrange transition-all"
+    >
+      <span class="w-2 h-2 rounded-full bg-amberWing"></span>
+      <span data-i18n="exitVisitorMode">Visitor Preview Mode • Exit</span>
+    </button>
+  </div>
+
+  <!-- ==================== OWNER SIGN-IN MODAL ==================== -->
+  <div id="ownerAuthModal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="ownerGateTitle">
+    <div id="ownerAuthBackdrop" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm"></div>
+    <div class="fixed inset-0 overflow-y-auto p-4 flex items-center justify-center">
+      <div class="relative w-full max-w-md surface-card rounded-3xl border border-theme p-6 sm:p-7 space-y-5 shadow-2xl">
+        <button
+          id="closeOwnerAuthBtn"
+          type="button"
+          class="absolute top-4 end-4 w-11 h-11 rounded-xl surface-section flex items-center justify-center text-body hover:text-heading"
+          aria-label="Close"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+
+        <div class="space-y-2 pe-10">
+          <h2 id="ownerGateTitle" class="font-display text-2xl font-bold text-heading" data-i18n="ownerGateTitle">Publisher Sign-In</h2>
+          <p class="text-sm text-body" data-i18n="ownerGateDesc">Sign in with your authorized Google account to manage books, categories, and storefront branding.</p>
+        </div>
+
+        <div id="ownerAuthError" role="alert" class="hidden p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-600 text-xs font-semibold"></div>
+
+        <div class="space-y-3">
+          <button
+            id="googleSignInBtn"
+            type="button"
+            class="w-full min-h-[48px] px-4 rounded-xl btn-primary font-semibold text-sm flex items-center justify-center gap-2.5 shadow-sm"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M21.35 11.1H12v2.9h5.35c-.23 1.48-1.7 4.35-5.35 4.35-3.22 0-5.85-2.67-5.85-5.95s2.63-5.95 5.85-5.95c1.83 0 3.06.78 3.76 1.45l2.56-2.47C16.68 3.9 14.55 3 12 3 7.03 3 3 7.03 3 12s4.03 9 9 9c5.2 0 8.65-3.65 8.65-8.8 0-.59-.07-1.04-.15-1.1z" />
+            </svg>
+            <span data-i18n="signInGoogleBtn">Sign in with Google</span>
+          </button>
+
+          <a
+            id="openInBrowserLink"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hidden w-full min-h-[44px] px-4 rounded-xl surface-section border border-theme text-heading text-xs font-semibold flex items-center justify-center gap-2 hover:border-burntOrange"
+            data-i18n="openInBrowserBtn"
+          >
+            Open in Browser to Sign In
+          </a>
+
+          <button
+            id="wrongAccountSignOutBtn"
+            type="button"
+            class="hidden w-full min-h-[44px] px-4 rounded-xl surface-section border border-theme text-body text-xs font-semibold hover:text-heading"
+            data-i18n="signOut"
+          >
+            Sign Out
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== BOOK DETAIL MODAL ==================== -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true">
+    <div id="detailBackdrop" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm"></div>
+    <div class="fixed inset-0 overflow-y-auto p-3 sm:p-6 flex items-end sm:items-center justify-center">
+      <div class="relative w-full max-w-3xl surface-card rounded-3xl border border-theme overflow-hidden my-auto">
+        <button
+          id="closeDetailBtn"
+          type="button"
+          class="absolute top-4 end-4 z-10 w-11 h-11 rounded-full surface-elevated border border-theme flex items-center justify-center text-body hover:text-heading transition-colors shadow-sm"
+          aria-label="Close"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+        <div id="detailModalContent" class="grid grid-cols-1 md:grid-cols-12"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PUBLISHER STUDIO MODAL (4 TABS) ==================== -->
+  <div id="adminModal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true">
+    <div id="adminBackdrop" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm"></div>
+    <div class="fixed inset-0 overflow-y-auto p-2 sm:p-5 flex items-center justify-center">
+      <div class="relative w-full max-w-5xl surface-page rounded-3xl border border-theme overflow-hidden my-auto max-h-[94vh] flex flex-col shadow-2xl">
+        <div class="px-5 sm:px-6 py-4 surface-card border-b border-theme flex items-center justify-between gap-3">
+          <div>
+            <h2 id="adminHeaderTitle" class="font-display text-xl sm:text-2xl font-bold text-heading">Publisher Studio (0)</h2>
+            <p class="text-xs text-muted" data-i18n="adminSub">Add and organize books, manage categories, customize branding, and back up your catalog.</p>
+          </div>
+          <button id="closeAdminBtn" type="button" class="w-11 h-11 rounded-xl surface-section hover:opacity-80 flex items-center justify-center text-heading shrink-0" aria-label="Close">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="px-4 sm:px-6 pt-2 surface-card border-b border-theme flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <button type="button" id="tabBtn-add" class="shrink-0 px-4 min-h-[44px] text-xs sm:text-sm font-bold border-b-2 transition-colors" data-i18n="tabAddBook">Add / Edit Book</button>
+          <button type="button" id="tabBtn-catalog" class="shrink-0 px-4 min-h-[44px] text-xs sm:text-sm font-bold border-b-2 transition-colors" data-i18n="tabCatalog">Catalog &amp; Categories</button>
+          <button type="button" id="tabBtn-brand" class="shrink-0 px-4 min-h-[44px] text-xs sm:text-sm font-bold border-b-2 transition-colors" data-i18n="tabBrand">Brand Settings</button>
+          <button type="button" id="tabBtn-backup" class="shrink-0 px-4 min-h-[44px] text-xs sm:text-sm font-bold border-b-2 transition-colors" data-i18n="tabBackup">Backup &amp; Access</button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-4 sm:p-6">
+          <!-- TAB 1: ADD / EDIT BOOK -->
+          <div id="tabPanel-add" class="space-y-5 max-w-3xl mx-auto">
+            <!-- Amazon Auto-Fill Card -->
+            <div class="p-4 sm:p-5 rounded-2xl surface-accent-soft border border-amberWing/40 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-display text-lg font-bold text-heading" data-i18n="autoFillTitle">Auto-Fill from Amazon Link</h3>
+                <span class="text-[11px] font-semibold text-accent" data-i18n="autoFillTag">Smart Extraction</span>
+              </div>
+              <p class="text-xs text-body" data-i18n="autoFillDesc"></p>
+
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input id="amazonAutoFillInput" type="text" dir="ltr" placeholder="https://www.amazon.com/dp/..." class="flex-1 px-3.5 min-h-[44px] text-sm rounded-xl theme-input" />
+                <button id="fetchAmazonBtn" type="button" class="px-4 min-h-[44px] rounded-xl btn-primary text-xs sm:text-sm font-semibold whitespace-nowrap inline-flex items-center justify-center gap-2 shadow-sm">
+                  <svg id="fetchSpinner" class="hidden w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                  </svg>
+                  <span id="fetchBtnText" data-i18n="fetchDetailsBtn">Auto-Fill from Amazon</span>
+                </button>
+              </div>
+
+              <div id="autoFillStatus" class="hidden text-xs font-medium text-heading px-3 py-2 rounded-xl surface-card border border-theme"></div>
+
+              <div class="pt-1">
+                <button id="quickPasteToggleBtn" type="button" class="text-xs font-semibold text-accent hover:underline inline-flex items-center gap-1 min-h-[32px]">
+                  <span data-i18n="quickPasteToggle">Or paste copied text from the Amazon page</span>
+                </button>
+                <div id="quickPastePanel" class="hidden mt-2 space-y-2">
+                  <textarea id="quickPasteTextarea" rows="3" data-i18n-placeholder="quickPastePlaceholder" class="w-full px-3.5 py-2.5 text-xs rounded-xl theme-input"></textarea>
+                  <button id="extractPasteBtn" type="button" class="px-4 min-h-[40px] rounded-xl bg-navy text-white hover:bg-burntOrange text-xs font-semibold transition-colors" data-i18n="extractPasteBtn">
+                    Extract from Text
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Book Form -->
+            <form id="adminBookForm" class="surface-card p-5 rounded-2xl border border-theme space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 id="adminFormTitle" class="font-display text-lg font-bold text-heading" data-i18n="addNewBook">Add New Book</h3>
+                <button type="button" id="cancelEditBtn" class="hidden text-xs font-semibold text-muted hover:text-heading min-h-[36px] px-2" data-i18n="cancelEdit">Cancel Edit</button>
+              </div>
+              <input type="hidden" id="editBookId" />
+              <input type="hidden" id="formCoverData" />
+
+              <div>
+                <label for="formTitle" class="block text-xs font-semibold text-heading mb-1" data-i18n="labelTitle">Book Title *</label>
+                <input id="formTitle" type="text" required maxlength="220" class="w-full px-3.5 py-2.5 text-sm rounded-xl theme-input" />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="formAuthor" class="block text-xs font-semibold text-heading mb-1" data-i18n="labelAuthor">Author Name *</label>
+                  <input id="formAuthor" type="text" required maxlength="140" class="w-full px-3.5 py-2.5 text-sm rounded-xl theme-input" />
+                </div>
+                <div>
+                  <label for="formCategory" class="block text-xs font-semibold text-heading mb-1" data-i18n="labelCategory">Category *</label>
+                  <select id="formCategory" required class="w-full px-3.5 py-2.5 text-sm rounded-xl theme-input"></select>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <input id="quickCustomCatInput" type="text" maxlength="60" data-i18n-placeholder="quickAddCatPlaceholder" class="flex-1 px-3 min-h-[40px] text-xs rounded-xl theme-input" />
+                <button id="quickAddCatBtn" type="button" class="px-3.5 min-h-[40px] rounded-xl surface-section border border-theme text-xs font-semibold text-heading hover:border-burntOrange" data-i18n="addCategoryBtn">+ Add Category</button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label for="formAge" class="block text-xs font-semibold text-heading mb-1" data-i18n="labelAge">Audience / Age</label>
+                  <input id="formAge" type="text" maxlength="60" placeholder="4–8 years" class="w-full px-3.5 py-2.5 text-sm rounded-xl theme-input" />
+                </div>
+                <div>
+                  <label for="formPages" class="block text-xs font-semibold text-heading mb-1" data-i18n="labelPages">Page Count</label>
+                  <input id="formPages" type="text" maxlength="30" placeholder="36" class="w-full px-3.5 py-2.5 text-sm rounded-xl theme-input" />
+                </div>
+                <div>
+                  <label for="formBookLang" class="block text-xs font-semibold text-heading mb-1" data-i18n="labelBookLang">Book Language</label>
+                  <input id="formBookLang" type="text" maxlength="60" placeholder="English" class="w-full px-3.5 py-2.5 text-sm rounded-xl theme-input" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label for="formIsbn" class="block text-xs font-semibold text-heading mb-1" data-i18n="labelIsbn">ISBN</label>
+                  <input id="formIsbn" type="text" dir="ltr" maxlength="40" placeholder="979-8..." class="w-full px-3.5 py-2.5 text-sm rounded-xl theme-input" />
+                </div>
+                <div>
+                  <label for="formPublished" class="block text-xs font-semibold text-heading mb-1" data-i18n="labelPublished">Published Year</label>
+                  <input id="formPublished" type="text" dir="ltr" maxlength="20" placeholder="2026" class="w-full px-3.5 py-2.5 text-sm rounded-xl theme-input" />
+                </div>
+                <div>
+                  <label for="formBadge" class="block text-xs font-semibold text-heading mb-1" data-i18n="labelBadge">Highlight Badge</label>
+                  <input id="formBadge" type="text" maxlength="40" placeholder="New Release" class="w-full px-3.5 py-2.5 text-sm rounded-xl theme-input" />
+                </div>
+              </div>
+
+              <label class="inline-flex items-center gap-2.5 text-xs font-semibold text-heading cursor-pointer">
+                <input id="formFeatured" type="checkbox" class="w-4 h-4 accent-[#D36B2A]" />
+                <span data-i18n="labelFeatured">Feature this book at the top of the shelf</span>
+              </label>
+
+              <!-- Cover Upload & URL -->
+              <div class="p-3.5 rounded-2xl surface-section border border-theme space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-heading uppercase tracking-wider" data-i18n="labelCover">Book Cover Image</span>
+                  <button type="button" id="clearCoverBtn" class="hidden text-[11px] font-semibold text-rose-500 hover:underline" data-i18n="removeImage">Remove Image</button>
+                </div>
+                <div class="flex items-start gap-3.5">
+                  <div id="coverPreviewBox" class="w-16 shrink-0 rounded-lg overflow-hidden border border-theme surface-card" style="aspect-ratio: 2/3;"></div>
+                  <div class="flex-1 space-y-2 min-w-0">
+                    <label class="flex items-center justify-center gap-2 px-3 min-h-[40px] rounded-xl surface-card border border-theme hover:border-burntOrange text-xs font-semibold text-heading cursor-pointer transition-colors">
+                      <span data-i18n="uploadCoverBtn">Upload Cover from Device</span>
+                      <input id="formCoverFile" type="file" accept="image/*" class="hidden" />
+                    </label>
+                    <input id="formCoverUrl" type="text" dir="ltr" data-i18n-placeholder="coverUrlPlaceholder" class="w-full px-3 py-2 text-xs rounded-xl theme-input" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Amazon Links & Pricing -->
+              <div class="p-3.5 rounded-2xl surface-section border border-theme space-y-3">
+                <div class="text-xs font-bold text-accent uppercase tracking-wider" data-i18n="amazonLinksHeading">Amazon Links &amp; Pricing</div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <div class="sm:col-span-2">
+                    <label for="formPaperbackUrl" class="block text-[11px] font-semibold text-heading mb-1" data-i18n="labelPaperbackUrl">Paperback / Primary Amazon URL</label>
+                    <input id="formPaperbackUrl" type="text" dir="ltr" placeholder="https://www.amazon.com/dp/..." class="w-full px-3 py-2 text-xs rounded-xl theme-input" />
+                  </div>
+                  <div>
+                    <label for="formPaperbackPrice" class="block text-[11px] font-semibold text-heading mb-1" data-i18n="labelPaperbackPrice">Paperback Price</label>
+                    <input id="formPaperbackPrice" type="text" dir="ltr" maxlength="40" placeholder="$17.99" class="w-full px-3 py-2 text-xs rounded-xl theme-input" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <div class="sm:col-span-2">
+                    <label for="formKindleUrl" class="block text-[11px] font-semibold text-heading mb-1" data-i18n="labelKindleUrl">Kindle eBook Amazon URL (Optional)</label>
+                    <input id="formKindleUrl" type="text" dir="ltr" placeholder="https://www.amazon.com/dp/..." class="w-full px-3 py-2 text-xs rounded-xl theme-input" />
+                  </div>
+                  <div>
+                    <label for="formKindlePrice" class="block text-[11px] font-semibold text-heading mb-1" data-i18n="labelKindlePrice">Kindle Price</label>
+                    <input id="formKindlePrice" type="text" dir="ltr" maxlength="40" placeholder="$7.99" class="w-full px-3 py-2 text-xs rounded-xl theme-input" />
+                  </div>
+                </div>
+                <p id="formLinkError" class="hidden text-xs font-semibold text-rose-500" data-i18n="linkErrorMsg"></p>
+              </div>
+
+              <div>
+                <label for="formDescription" class="block text-xs font-semibold text-heading mb-1" data-i18n="labelDescription">Book Description / Synopsis</label>
+                <textarea id="formDescription" rows="4" maxlength="4000" class="w-full px-3.5 py-2.5 text-sm rounded-xl theme-input"></textarea>
+              </div>
+
+              <!-- Optional Localized Overrides -->
+              <details class="p-3.5 rounded-2xl surface-section border border-theme">
+                <summary class="text-xs font-bold text-heading cursor-pointer select-none" data-i18n="localizedSectionTitle">
+                  Localized Title &amp; Description Overrides (Optional)
+                </summary>
+                <div class="mt-3 space-y-3">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <input id="formTitle_ar" type="text" dir="rtl" maxlength="220" placeholder="العنوان بالعربية (title_ar)" class="px-3 py-2 text-xs rounded-xl theme-input" />
+                    <input id="formDesc_ar" type="text" dir="rtl" maxlength="4000" placeholder="الوصف بالعربية (description_ar)" class="px-3 py-2 text-xs rounded-xl theme-input" />
+                    <input id="formTitle_fr" type="text" maxlength="220" placeholder="Titre en français (title_fr)" class="px-3 py-2 text-xs rounded-xl theme-input" />
+                    <input id="formDesc_fr" type="text" maxlength="4000" placeholder="Description en français (description_fr)" class="px-3 py-2 text-xs rounded-xl theme-input" />
+                    <input id="formTitle_de" type="text" maxlength="220" placeholder="Titel auf Deutsch (title_de)" class="px-3 py-2 text-xs rounded-xl theme-input" />
+                    <input id="formDesc_de" type="text" maxlength="4000" placeholder="Beschreibung auf Deutsch (description_de)" class="px-3 py-2 text-xs rounded-xl theme-input" />
+                    <input id="formTitle_zh" type="text" maxlength="220" placeholder="中文书名 (title_zh)" class="px-3 py-2 text-xs rounded-xl theme-input" />
+                    <input id="formDesc_zh" type="text" maxlength="4000" placeholder="中文简介 (description_zh)" class="px-3 py-2 text-xs rounded-xl theme-input" />
+                    <input id="formTitle_hi" type="text" maxlength="220" placeholder="हिन्दी शीर्षक (title_hi)" class="px-3 py-2 text-xs rounded-xl theme-input" />
+                    <input id="formDesc_hi" type="text" maxlength="4000" placeholder="हिन्दी विवरण (description_hi)" class="px-3 py-2 text-xs rounded-xl theme-input" />
+                  </div>
+                </div>
+              </details>
+
+              <button type="submit" id="adminSubmitBtn" class="w-full min-h-[48px] rounded-xl btn-primary font-semibold text-sm shadow-sm" data-i18n="publishBookBtn">
+                Publish Book to Library
+              </button>
+            </form>
+          </div>
+
+          <!-- TAB 2: CATALOG & CATEGORIES -->
+          <div id="tabPanel-catalog" class="hidden space-y-6 max-w-4xl mx-auto">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div class="lg:col-span-7 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="font-display text-lg font-bold text-heading">
+                    <span data-i18n="booksInLibrary">Books in Your Library</span> (<span id="adminListCount">0</span>)
+                  </h3>
+                  <select id="adminCatFilter" class="theme-input rounded-xl px-3 py-2 text-xs font-medium"></select>
+                </div>
+                <div id="adminBookList" class="space-y-3"></div>
+              </div>
+
+              <div class="lg:col-span-5 space-y-4">
+                <div class="surface-card p-5 rounded-2xl border border-theme space-y-3">
+                  <h3 class="font-display text-lg font-bold text-heading" data-i18n="manageCategoriesTitle">Custom Categories</h3>
+                  <p class="text-xs text-muted" data-i18n="manageCategoriesDesc"></p>
+                  <div class="flex gap-2">
+                    <input id="newCustomCatInput" type="text" maxlength="60" data-i18n-placeholder="quickAddCatPlaceholder" class="flex-1 px-3 min-h-[40px] text-xs rounded-xl theme-input" />
+                    <button id="addCatTabBtn" type="button" class="px-3.5 min-h-[40px] rounded-xl btn-primary text-xs font-semibold" data-i18n="addBtn">Add</button>
+                  </div>
+                  <div id="customCategoriesList" class="space-y-2 pt-2"></div>
+                </div>
+
+                <div class="surface-card p-5 rounded-2xl border border-rose-500/20 space-y-3">
+                  <h4 class="text-xs font-bold uppercase tracking-wider text-rose-500" data-i18n="resetZoneTitle">Reset Catalog</h4>
+                  <button type="button" id="resetCatalogBtn" class="w-full px-4 min-h-[44px] rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 border border-rose-500/30 text-xs font-semibold transition-colors" data-i18n="resetCatalog">
+                    Reset to 0 Books
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: BRAND SETTINGS -->
+          <div id="tabPanel-brand" class="hidden max-w-2xl mx-auto space-y-5">
+            <form id="brandSettingsForm" class="surface-card p-5 sm:p-6 rounded-2xl border border-theme space-y-4">
+              <h3 class="font-display text-xl font-bold text-heading" data-i18n="brandSettingsTitle">Brand &amp; Storefront Settings</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="brandNameInput" class="block text-xs font-semibold text-heading mb-1" data-i18n="labelStoreName">Store Name</label>
+                  <input id="brandNameInput" type="text" maxlength="80" class="w-full px-3.5 py-2.5 text-sm rounded-xl theme-input" />
+                </div>
+                <div>
+                  <label for="brandSubInput" class="block text-xs font-semibold text-heading mb-1" data-i18n="labelStoreSub">Subtitle</label>
+                  <input id="brandSubInput" type="text" maxlength="80" class="w-full px-3.5 py-2.5 text-sm rounded-xl theme-input" />
+                </div>
+              </div>
+
+              <div class="p-4 rounded-2xl surface-section border border-theme space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-heading uppercase tracking-wider" data-i18n="labelLogo">Brand Logo (PNG/JPG)</span>
+                  <button type="button" id="resetLogoBtn" class="hidden text-xs font-semibold text-rose-500 hover:underline" data-i18n="useVectorLogo">Restore Vector Emblem</button>
+                </div>
+                <p class="text-xs text-muted" data-i18n="brandSettingsDesc"></p>
+                <label class="flex items-center justify-center gap-2 px-4 min-h-[44px] rounded-xl surface-card border border-theme hover:border-burntOrange text-xs font-semibold text-heading cursor-pointer transition-colors">
+                  <span data-i18n="uploadLogoBtn">Upload Custom Logo</span>
+                  <input id="customLogoInput" type="file" accept="image/*" class="hidden" />
+                </label>
+              </div>
+
+              <div class="space-y-3 pt-2">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-accent" data-i18n="socialLinksHeading">Author &amp; Social Links</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="socialAmazon" class="block text-[11px] font-semibold text-heading mb-1">Amazon Author Page</label>
+                    <input id="socialAmazon" type="text" dir="ltr" placeholder="https://www.amazon.com/author/..." class="w-full px-3 py-2 text-xs rounded-xl theme-input" />
+                  </div>
+                  <div>
+                    <label for="socialInstagram" class="block text-[11px] font-semibold text-heading mb-1">Instagram</label>
+                    <input id="socialInstagram" type="text" dir="ltr" placeholder="https://instagram.com/..." class="w-full px-3 py-2 text-xs rounded-xl theme-input" />
+                  </div>
+                  <div>
+                    <label for="socialPinterest" class="block text-[11px] font-semibold text-heading mb-1">Pinterest</label>
+                    <input id="socialPinterest" type="text" dir="ltr" placeholder="https://pinterest.com/..." class="w-full px-3 py-2 text-xs rounded-xl theme-input" />
+                  </div>
+                  <div>
+                    <label for="socialYoutube" class="block text-[11px] font-semibold text-heading mb-1">YouTube</label>
+                    <input id="socialYoutube" type="text" dir="ltr" placeholder="https://youtube.com/..." class="w-full px-3 py-2 text-xs rounded-xl theme-input" />
+                  </div>
+                </div>
+              </div>
+
+              <button type="submit" class="w-full min-h-[48px] rounded-xl btn-primary text-sm font-semibold shadow-sm" data-i18n="saveBrandBtn">
+                Save Brand Settings
+              </button>
+            </form>
+          </div>
+
+          <!-- TAB 4: BACKUP & ACCESS -->
+          <div id="tabPanel-backup" class="hidden max-w-3xl mx-auto space-y-5">
+            <div class="surface-card p-5 rounded-2xl border border-theme space-y-3">
+              <h3 class="font-display text-lg font-bold text-heading" data-i18n="backupTitle">Catalog Backup &amp; Restore (JSON)</h3>
+              <p class="text-xs text-body" data-i18n="backupDesc"></p>
+              <div class="flex flex-wrap items-center gap-3">
+                <button id="exportJsonBtn" type="button" class="inline-flex items-center gap-2 px-4 min-h-[44px] rounded-xl surface-section border border-theme text-heading text-xs font-semibold hover:border-burntOrange transition-colors" data-i18n="exportJson">
+                  Export Catalog (JSON)
+                </button>
+                <label class="inline-flex items-center gap-2 px-4 min-h-[44px] rounded-xl surface-section border border-theme text-heading text-xs font-semibold cursor-pointer hover:border-burntOrange transition-colors">
+                  <span data-i18n="importJson">Import Catalog (JSON)</span>
+                  <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden" />
+                </label>
+              </div>
+            </div>
+
+            <div class="surface-card p-5 rounded-2xl border border-theme space-y-4">
+              <div>
+                <h3 class="font-display text-lg font-bold text-heading" data-i18n="accessTitle">Publisher Access</h3>
+                <p class="text-xs text-body mt-1" data-i18n="accessDesc"></p>
+              </div>
+
+              <div class="px-3.5 py-2.5 rounded-xl surface-section border border-theme text-xs flex items-center justify-between gap-2">
+                <span class="text-muted" data-i18n="signedInAs">Signed in as</span>
+                <span id="signedInUserEmail" class="font-semibold text-heading font-mono"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed bottom-5 start-1/2 -translate-x-1/2 rtl:translate-x-1/2 z-[60] pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    <div class="px-5 py-3 rounded-2xl bg-navy text-white text-sm font-medium shadow-xl flex items-center gap-2.5 border border-white/15">
+      <span class="w-2 h-2 rounded-full bg-amberWing"></span>
+      <span id="toastMessage">Saved</span>
+    </div>
+  </div>
+
+  <script type="module" src="/assets/app.js"></script>
+</body>
+</html>
