@@ -17,20 +17,30 @@ rules_version = '2';
 //   fields: name (string, 1..80), subtitle (string, 1..80),
 //   customLogoData (string, empty | http(s) URL <= 2048 | base64 image data URI <= 350000),
 //   amazon/instagram/pinterest/youtube (string, empty | http(s) URL <= 500),
-//   customCategories (list, size <= 50), updatedBy (string, 1..128, == request.auth.uid), updatedAt (int, > 0).
+//   customCategories (list of strings, size <= 50, joined size <= 3200),
+//   updatedBy (string, 1..128, == request.auth.uid), updatedAt (int, > 0).
+// - Collection /editors/{editorEmail} (ID: lowercase email) ->
+//   fields: email (string, immutable, == editorEmail, valid email <= 254),
+//   role (string, == 'editor'), label (string, 0..120),
+//   grantedBy (string, immutable, 1..128, == request.auth.uid on create),
+//   grantedAt (int, immutable, > 0).
 //
 // Access Matrix:
 // - /books/{bookId}:
 //   get, list: public read-only storefront catalog (no PII stored);
-//   create: verified owner (amjad.pro.use@gmail.com) with ownerId == request.auth.uid, id == bookId, valid schema;
-//   update: verified owner with id, ownerId, createdAt immutable and valid schema;
-//   delete: verified owner.
+//   create: primary owner or authorized editor with ownerId == request.auth.uid, id == bookId, valid schema;
+//   update: primary owner or authorized editor with id, ownerId, createdAt immutable and valid schema;
+//   delete: primary owner or authorized editor.
 // - /settings/store:
 //   get: public read-only storefront branding/categories (no PII stored);
 //   list: denied;
-//   create, update: verified owner with updatedBy == request.auth.uid and valid schema;
+//   create, update: primary owner or authorized editor with updatedBy == request.auth.uid and valid schema;
 //   delete: denied.
-// - All other paths: denied by default.
+// - /editors/{editorEmail}:
+//   get: primary owner, or signed-in user checking their own verified email doc;
+//   list: primary owner only;
+//   create, update, delete: primary owner only (strict schema + immutability).
+// - /settings/bootstrap and all other paths: denied by default (server-only via Admin SDK).
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -38,10 +48,22 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    function isOwner() {
+    function isPrimaryOwner() {
       return isAuthenticated()
-        && request.auth.token.email == 'amjad.pro.use@gmail.com'
-        && request.auth.token.email_verified == true;
+        && request.auth.token.get('email', '').lower() == 'amjad.pro.use@gmail.com'
+        && request.auth.token.get('email_verified', false) == true;
+    }
+
+    function isAuthorizedEditor() {
+      return isAuthenticated()
+        && request.auth.token.get('email_verified', false) == true
+        && request.auth.token.get('email', '') != ''
+        && exists(/databases/$(database)/documents/editors/$(request.auth.token.get('email', '').lower()))
+        && get(/databases/$(database)/documents/editors/$(request.auth.token.get('email', '').lower())).data.get('role', '') == 'editor';
+    }
+
+    function isPublisher() {
+      return isPrimaryOwner() || isAuthorizedEditor();
     }
 
     function areImmutableFieldsUnchanged(fields) {
@@ -52,17 +74,24 @@ service cloud.firestore {
       return val is string && val.size() >= minLen && val.size() <= maxLen;
     }
 
+    function isValidEmail(val) {
+      return val is string
+        && val.size() >= 5
+        && val.size() <= 254
+        && val.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+[.][a-zA-Z]{2,}$');
+    }
+
     function isOptionalHttpUrl(val, maxLen) {
       return val is string && (
         val.size() == 0
-        || (val.size() <= maxLen && (val.matches('^https://.*') || val.matches('^http://.*')))
+        || (val.size() <= maxLen && val.matches('^https?://[^\\s/]+[^\\s]*$'))
       );
     }
 
     function isValidCoverOrLogo(val) {
       return val is string && (
         val.size() == 0
-        || (val.size() <= 2048 && (val.matches('^https://.*') || val.matches('^http://.*')))
+        || (val.size() <= 2048 && val.matches('^https?://[^\\s/]+[^\\s]*$'))
         || (val.size() <= 350000 && val.matches('^data:image/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$'))
       );
     }
@@ -148,29 +177,60 @@ service cloud.firestore {
         && isOptionalHttpUrl(data.youtube, 500)
         && data.customCategories is list
         && data.customCategories.size() <= 50
+        && (data.customCategories.size() == 0 || data.customCategories.join(',').size() <= 3200)
         && isBoundedString(data.updatedBy, 1, 128)
         && data.updatedAt is int
         && data.updatedAt > 0;
     }
 
+    function isValidEditor(data, editorEmail) {
+      return data.keys().hasAll(['email', 'role', 'label', 'grantedBy', 'grantedAt'])
+        && data.keys().hasOnly(['email', 'role', 'label', 'grantedBy', 'grantedAt'])
+        && data.email is string
+        && data.email == editorEmail
+        && data.email == editorEmail.lower()
+        && isValidEmail(data.email)
+        && data.role is string
+        && data.role == 'editor'
+        && isBoundedString(data.label, 0, 120)
+        && isBoundedString(data.grantedBy, 1, 128)
+        && data.grantedAt is int
+        && data.grantedAt > 0;
+    }
+
     match /books/{bookId} {
       allow get, list: if true;
-      allow create: if isOwner()
+      allow create: if isPublisher()
         && request.resource.data.ownerId == request.auth.uid
         && isValidBook(request.resource.data, bookId);
-      allow update: if isOwner()
+      allow update: if isPublisher()
         && areImmutableFieldsUnchanged(['id', 'ownerId', 'createdAt'])
         && isValidBook(request.resource.data, bookId);
-      allow delete: if isOwner();
+      allow delete: if isPublisher();
     }
 
     match /settings/store {
       allow get: if true;
       allow list: if false;
-      allow create, update: if isOwner()
+      allow create, update: if isPublisher()
         && request.resource.data.updatedBy == request.auth.uid
         && isValidStoreSettings(request.resource.data);
       allow delete: if false;
+    }
+
+    match /editors/{editorEmail} {
+      allow get: if isPrimaryOwner()
+        || (isAuthenticated()
+            && request.auth.token.get('email_verified', false) == true
+            && request.auth.token.get('email', '').lower() == editorEmail);
+      allow list: if isPrimaryOwner();
+      allow create: if isPrimaryOwner()
+        && request.resource.data.grantedBy == request.auth.uid
+        && isValidEditor(request.resource.data, editorEmail);
+      allow update: if isPrimaryOwner()
+        && areImmutableFieldsUnchanged(['email', 'grantedBy', 'grantedAt'])
+        && isValidEditor(request.resource.data, editorEmail);
+      allow delete: if isPrimaryOwner();
     }
 
     match /{document=**} {

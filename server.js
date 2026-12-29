@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { initializeApp, getApps } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
+import { getFirestore } from 'firebase-admin/firestore';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -12,12 +13,52 @@ const firebaseConfigPath = path.join(__dirname, 'firebase-applet-config.json');
 const firebaseConfig = JSON.parse(fs.readFileSync(firebaseConfigPath, 'utf8'));
 
 const OWNER_EMAIL = 'amjad.pro.use@gmail.com';
+const INITIAL_EDITOR_EMAIL = 'amj.gxg@gmail.com';
 
 if (!getApps().length) {
   initializeApp({ projectId: firebaseConfig.projectId });
 }
 
 const adminAuth = getAuth();
+const adminDb = getFirestore(firebaseConfig.firestoreDatabaseId);
+
+async function ensureInitialEditorSeeded() {
+  try {
+    const markerRef = adminDb.collection('settings').doc('bootstrap');
+    const markerSnap = await markerRef.get();
+    if (markerSnap.exists && markerSnap.data()?.initialEditorSeeded === true) {
+      return;
+    }
+    const editorRef = adminDb.collection('editors').doc(INITIAL_EDITOR_EMAIL);
+    const editorSnap = await editorRef.get();
+    const batch = adminDb.batch();
+    if (!editorSnap.exists) {
+      batch.set(editorRef, {
+        email: INITIAL_EDITOR_EMAIL,
+        role: 'editor',
+        label: 'Owner Secondary Account',
+        grantedBy: 'system-bootstrap',
+        grantedAt: Date.now(),
+      });
+    }
+    batch.set(
+      markerRef,
+      { initialEditorSeeded: true, seededAt: Date.now() },
+      { merge: true }
+    );
+    await batch.commit();
+  } catch (err) {
+    console.warn('Initial editor seed skipped:', err?.message || err);
+  }
+}
+
+let seedPromise = null;
+function triggerInitialEditorSeed() {
+  if (!seedPromise) {
+    seedPromise = ensureInitialEditorSeeded();
+  }
+  return seedPromise;
+}
 
 const app = express();
 app.disable('x-powered-by');
@@ -51,10 +92,23 @@ async function verifyPublisherRequest(req) {
 
   const email = (decoded.email || '').toLowerCase();
   if (decoded.email_verified === true && email === OWNER_EMAIL) {
+    await triggerInitialEditorSeed();
     return { ok: true, uid: decoded.uid, email, role: 'owner' };
   }
 
-  return { ok: false, status: 403, error: 'Account is not authorized as the library owner' };
+  if (decoded.email_verified === true && email) {
+    try {
+      await triggerInitialEditorSeed();
+      const editorSnap = await adminDb.collection('editors').doc(email).get();
+      if (editorSnap.exists && editorSnap.data()?.role === 'editor') {
+        return { ok: true, uid: decoded.uid, email, role: 'editor' };
+      }
+    } catch (err) {
+      console.error('Editor lookup failed:', err?.message || err);
+    }
+  }
+
+  return { ok: false, status: 403, error: 'Account is not authorized as a library publisher' };
 }
 
 // ==================== AMAZON METADATA PARSING ====================
@@ -374,4 +428,7 @@ const HOST = process.env.K_SERVICE ? '0.0.0.0' : '127.0.0.1';
 
 app.listen(PORT, HOST, () => {
   console.log(`Paper Wings Library running at http://localhost:${PORT}`);
+  if (process.env.K_SERVICE) {
+    triggerInitialEditorSeed();
+  }
 });

@@ -855,6 +855,15 @@
                 <span class="text-muted" data-i18n="signedInAs">Signed in as</span>
                 <span id="signedInUserEmail" class="font-semibold text-heading font-mono"></span>
               </div>
+
+              <div id="editorsManagerSection" class="hidden space-y-3 pt-3 border-t border-theme">
+                <form id="addEditorForm" class="flex flex-col sm:flex-row gap-2">
+                  <input id="newEditorEmail" type="email" dir="ltr" required maxlength="254" data-i18n-placeholder="addEditorPlaceholder" placeholder="Google email (e.g. name@gmail.com)" class="flex-1 px-3 min-h-[44px] text-xs rounded-xl theme-input" />
+                  <input id="newEditorLabel" type="text" maxlength="120" data-i18n-placeholder="addEditorLabelPlaceholder" placeholder="Label (optional)" class="sm:w-44 px-3 min-h-[44px] text-xs rounded-xl theme-input" />
+                  <button type="submit" class="px-4 min-h-[44px] rounded-xl btn-primary text-xs font-semibold whitespace-nowrap" data-i18n="addEditorBtn">Grant Editor Access</button>
+                </form>
+                <div id="editorsListContainer" class="space-y-2"></div>
+              </div>
             </div>
           </div>
         </div>

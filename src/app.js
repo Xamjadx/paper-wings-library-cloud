@@ -42,7 +42,9 @@ let sortBy = 'featured';
 let isVisitorPreview = false;
 
 let currentUser = null;
-let publisherRole = null; // 'owner' | null
+let publisherRole = null; // 'owner' | 'editor' | null
+let editorsList = [];
+let unsubEditors = null;
 
 let activeAdminTab = 'add';
 let activeDetailBookId = null;
@@ -908,6 +910,11 @@ function updateOwnerVisibility() {
   if (userDisplay) {
     userDisplay.textContent = currentUser?.email || '';
   }
+
+  const editorsSection = document.getElementById('editorsManagerSection');
+  if (editorsSection) {
+    editorsSection.classList.toggle('hidden', publisherRole !== 'owner');
+  }
 }
 
 function setVisitorPreview(enable) {
@@ -984,6 +991,7 @@ async function handleGoogleSignInClick() {
 async function verifyPublisherRole(user) {
   if (!user) {
     publisherRole = null;
+    detachEditorsListener();
     updateOwnerVisibility();
     return;
   }
@@ -997,6 +1005,8 @@ async function verifyPublisherRole(user) {
       const data = await res.json();
       if (data.authorized) {
         publisherRole = data.role;
+        if (publisherRole === 'owner') attachEditorsListener();
+        else detachEditorsListener();
         closeOwnerAuthModal();
         updateOwnerVisibility();
         return;
@@ -1005,6 +1015,7 @@ async function verifyPublisherRole(user) {
   } catch {}
 
   publisherRole = null;
+  detachEditorsListener();
   updateOwnerVisibility();
   const modal = document.getElementById('ownerAuthModal');
   if (!modal.classList.contains('hidden')) {
@@ -1013,6 +1024,52 @@ async function verifyPublisherRole(user) {
     errEl.classList.remove('hidden');
     document.getElementById('wrongAccountSignOutBtn').classList.remove('hidden');
   }
+}
+
+function attachEditorsListener() {
+  detachEditorsListener();
+  if (publisherRole !== 'owner') return;
+  unsubEditors = onSnapshot(
+    collection(db, 'editors'),
+    (snap) => {
+      editorsList = snap.docs.map((d) => ({ email: d.id, ...d.data() }));
+      renderEditorsList();
+    },
+    (err) => {
+      try {
+        handleFirestoreError(err, OperationType.LIST, 'editors');
+      } catch {}
+    }
+  );
+}
+
+function detachEditorsListener() {
+  if (unsubEditors) {
+    unsubEditors();
+    unsubEditors = null;
+  }
+  editorsList = [];
+}
+
+function renderEditorsList() {
+  const container = document.getElementById('editorsListContainer');
+  if (!container) return;
+  if (editorsList.length === 0) {
+    container.innerHTML = `<p class="text-xs text-muted">—</p>`;
+    return;
+  }
+  container.innerHTML = editorsList
+    .map(
+      (ed) => `
+      <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl surface-section border border-theme text-xs">
+        <div class="min-w-0">
+          <span class="font-semibold text-heading font-mono block truncate">${escapeHTML(ed.email)}</span>
+          ${ed.label ? `<span class="text-[11px] text-muted truncate block">${escapeHTML(ed.label)}</span>` : ''}
+        </div>
+        <button type="button" data-action="remove-editor" data-email="${escapeHTML(ed.email)}" class="text-rose-500 hover:underline font-semibold shrink-0 px-2 min-h-[36px]">${escapeHTML(t('deleteBtn'))}</button>
+      </div>`
+    )
+    .join('');
 }
 
 // ==================== DETAIL MODAL ====================
@@ -1136,6 +1193,7 @@ function openAdminModal(tab = 'add') {
   updateResetButtonUI();
   populateCategorySelects();
   renderCustomCategoriesList();
+  renderEditorsList();
   updateCoverPreview();
   renderAdminList();
   switchAdminTab(tab);
@@ -1458,17 +1516,21 @@ async function importCatalogFromJSON(file) {
       const pbUrl = sanitizeExternalUrl(item.paperbackUrl || item.paperback_url || '');
       const kdUrl = sanitizeExternalUrl(item.kindleUrl || item.ebookUrl || '');
       if (!item.title || (!pbUrl && !kdUrl)) return;
-      const docPayload = buildBookDocPayload({
-        ...item,
-        coverImage: item.coverImage || item.cover || '',
-        paperbackUrl: pbUrl,
-        kindleUrl: kdUrl,
-        paperbackPrice: item.paperbackPrice != null ? String(item.paperbackPrice) : '',
-        kindlePrice: item.kindlePrice != null ? String(item.kindlePrice) : item.ebookPrice != null ? String(item.ebookPrice) : '',
-        age: item.age || item.ageRange || '',
-        bookLang: item.bookLang || item.language || '',
-        sortOrder: Number.isInteger(item.sortOrder) ? item.sortOrder : index,
-      });
+      const existingBook = item.id ? books.find((b) => b.id === item.id) : null;
+      const docPayload = buildBookDocPayload(
+        {
+          ...item,
+          coverImage: item.coverImage || item.cover || '',
+          paperbackUrl: pbUrl,
+          kindleUrl: kdUrl,
+          paperbackPrice: item.paperbackPrice != null ? String(item.paperbackPrice) : '',
+          kindlePrice: item.kindlePrice != null ? String(item.kindlePrice) : item.ebookPrice != null ? String(item.ebookPrice) : '',
+          age: item.age || item.ageRange || '',
+          bookLang: item.bookLang || item.language || '',
+          sortOrder: Number.isInteger(item.sortOrder) ? item.sortOrder : index,
+        },
+        existingBook
+      );
       batch.set(doc(db, 'books', docPayload.id), docPayload);
       importedCount += 1;
     });
@@ -1634,6 +1696,16 @@ document.addEventListener('DOMContentLoaded', () => {
       showToast(t('toastDeleted'));
     } else if (action === 'remove-custom-cat') {
       await removeCustomCategory(trigger.getAttribute('data-name'));
+    } else if (action === 'remove-editor') {
+      const email = (trigger.getAttribute('data-email') || '').trim().toLowerCase();
+      if (email && publisherRole === 'owner') {
+        try {
+          await deleteDoc(doc(db, 'editors', email));
+          showToast(t('toastEditorRemoved'));
+        } catch (err) {
+          handleFirestoreError(err, OperationType.DELETE, `editors/${email}`);
+        }
+      }
     }
   });
 
@@ -1864,6 +1936,33 @@ document.addEventListener('DOMContentLoaded', () => {
     const file = e.target.files?.[0];
     if (file) await importCatalogFromJSON(file);
     e.target.value = '';
+  });
+
+  // Authorized publisher email management (Primary Owner only)
+  document.getElementById('addEditorForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (publisherRole !== 'owner') return;
+    const email = document.getElementById('newEditorEmail').value.trim().toLowerCase();
+    const label = document.getElementById('newEditorLabel').value.trim().slice(0, 120);
+    if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(email) || email.length > 254) {
+      showToast('Please enter a valid email address.');
+      return;
+    }
+    const existingEditor = editorsList.find((ed) => ed.email === email);
+    try {
+      await setDoc(doc(db, 'editors', email), {
+        email,
+        role: 'editor',
+        label,
+        grantedBy: existingEditor?.grantedBy || currentUser.uid,
+        grantedAt: existingEditor?.grantedAt || Date.now(),
+      });
+      document.getElementById('newEditorEmail').value = '';
+      document.getElementById('newEditorLabel').value = '';
+      showToast(t('toastEditorAdded'));
+    } catch (err) {
+      handleFirestoreError(err, OperationType.CREATE, `editors/${email}`);
+    }
   });
 
   // Escape key closes modals

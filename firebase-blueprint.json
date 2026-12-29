@@ -16,89 +16,23 @@
           "description": "Firebase Auth UID of the publisher who created this book.",
           "maxLength": 128
         },
-        "title": {
-          "type": "string",
-          "description": "Primary title of the book.",
-          "maxLength": 220
-        },
-        "author": {
-          "type": "string",
-          "description": "Author name.",
-          "maxLength": 140
-        },
-        "category": {
-          "type": "string",
-          "description": "Built-in category key or custom:<name> category key.",
-          "maxLength": 80
-        },
-        "description": {
-          "type": "string",
-          "description": "Book synopsis or description.",
-          "maxLength": 4000
-        },
-        "coverImage": {
-          "type": "string",
-          "description": "Validated HTTPS cover image URL or compressed JPEG/PNG data URI.",
-          "maxLength": 350000
-        },
-        "paperbackUrl": {
-          "type": "string",
-          "description": "Validated HTTPS Amazon URL for the paperback edition.",
-          "maxLength": 1000
-        },
-        "paperbackPrice": {
-          "type": "string",
-          "description": "Formatted paperback price string (e.g. $14.99).",
-          "maxLength": 40
-        },
-        "kindleUrl": {
-          "type": "string",
-          "description": "Validated HTTPS Amazon URL for the Kindle eBook edition.",
-          "maxLength": 1000
-        },
-        "kindlePrice": {
-          "type": "string",
-          "description": "Formatted Kindle price string (e.g. $4.99).",
-          "maxLength": 40
-        },
-        "age": {
-          "type": "string",
-          "description": "Target audience or age range.",
-          "maxLength": 60
-        },
-        "pages": {
-          "type": "string",
-          "description": "Page count.",
-          "maxLength": 30
-        },
-        "bookLang": {
-          "type": "string",
-          "description": "Language of the book text.",
-          "maxLength": 60
-        },
-        "isbn": {
-          "type": "string",
-          "description": "ISBN-10 or ISBN-13.",
-          "maxLength": 40
-        },
-        "published": {
-          "type": "string",
-          "description": "Publication year or date string.",
-          "maxLength": 20
-        },
-        "badge": {
-          "type": "string",
-          "description": "Optional highlight badge (e.g. New Release).",
-          "maxLength": 40
-        },
-        "featured": {
-          "type": "boolean",
-          "description": "Whether the book is featured first in catalog sorting."
-        },
-        "sortOrder": {
-          "type": "integer",
-          "description": "Manual publisher ordering index."
-        },
+        "title": { "type": "string", "maxLength": 220 },
+        "author": { "type": "string", "maxLength": 140 },
+        "category": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 4000 },
+        "coverImage": { "type": "string", "maxLength": 350000 },
+        "paperbackUrl": { "type": "string", "maxLength": 1000 },
+        "paperbackPrice": { "type": "string", "maxLength": 40 },
+        "kindleUrl": { "type": "string", "maxLength": 1000 },
+        "kindlePrice": { "type": "string", "maxLength": 40 },
+        "age": { "type": "string", "maxLength": 60 },
+        "pages": { "type": "string", "maxLength": 30 },
+        "bookLang": { "type": "string", "maxLength": 60 },
+        "isbn": { "type": "string", "maxLength": 40 },
+        "published": { "type": "string", "maxLength": 20 },
+        "badge": { "type": "string", "maxLength": 40 },
+        "featured": { "type": "boolean" },
+        "sortOrder": { "type": "integer" },
         "title_ar": { "type": "string", "maxLength": 220 },
         "description_ar": { "type": "string", "maxLength": 4000 },
         "title_fr": { "type": "string", "maxLength": 220 },
@@ -109,14 +43,8 @@
         "description_zh": { "type": "string", "maxLength": 4000 },
         "title_hi": { "type": "string", "maxLength": 220 },
         "description_hi": { "type": "string", "maxLength": 4000 },
-        "createdAt": {
-          "type": "integer",
-          "description": "Creation epoch timestamp in milliseconds."
-        },
-        "updatedAt": {
-          "type": "integer",
-          "description": "Last update epoch timestamp in milliseconds."
-        }
+        "createdAt": { "type": "integer" },
+        "updatedAt": { "type": "integer" }
       },
       "required": [
         "id",
@@ -133,66 +61,64 @@
       "description": "Public branding, social links, custom logo, and custom categories for Paper Wings Library.",
       "type": "object",
       "properties": {
-        "name": {
-          "type": "string",
-          "description": "Brand title displayed in the header and hero.",
-          "maxLength": 80
-        },
-        "subtitle": {
-          "type": "string",
-          "description": "Brand subtitle displayed under the brand title.",
-          "maxLength": 80
-        },
-        "customLogoData": {
-          "type": "string",
-          "description": "Optional compressed custom logo data URI or HTTPS URL.",
-          "maxLength": 350000
-        },
-        "amazon": {
-          "type": "string",
-          "description": "Amazon Author Page URL.",
-          "maxLength": 500
-        },
-        "instagram": {
-          "type": "string",
-          "description": "Instagram profile URL.",
-          "maxLength": 500
-        },
-        "pinterest": {
-          "type": "string",
-          "description": "Pinterest profile URL.",
-          "maxLength": 500
-        },
-        "youtube": {
-          "type": "string",
-          "description": "YouTube channel URL.",
-          "maxLength": 500
-        },
-        "customCategories": {
-          "type": "array",
-          "description": "Custom publisher-defined category names (max 50)."
-        },
-        "updatedBy": {
-          "type": "string",
-          "description": "Firebase Auth UID of the publisher who last updated settings.",
-          "maxLength": 128
-        },
-        "updatedAt": {
-          "type": "integer",
-          "description": "Last update epoch timestamp in milliseconds."
-        }
+        "name": { "type": "string", "maxLength": 80 },
+        "subtitle": { "type": "string", "maxLength": 80 },
+        "customLogoData": { "type": "string", "maxLength": 350000 },
+        "amazon": { "type": "string", "maxLength": 500 },
+        "instagram": { "type": "string", "maxLength": 500 },
+        "pinterest": { "type": "string", "maxLength": 500 },
+        "youtube": { "type": "string", "maxLength": 500 },
+        "customCategories": { "type": "array" },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "integer" }
       },
       "required": ["name", "subtitle", "customCategories", "updatedBy", "updatedAt"]
+    },
+    "AuthorizedEditor": {
+      "title": "AuthorizedEditor",
+      "description": "Authorized Google email granted publisher access by the primary owner.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "Lowercase Google email address (matches document ID).",
+          "maxLength": 254
+        },
+        "role": {
+          "type": "string",
+          "description": "Fixed editor role.",
+          "pattern": "^editor$"
+        },
+        "label": {
+          "type": "string",
+          "description": "Optional display label for this authorized email.",
+          "maxLength": 120
+        },
+        "grantedBy": {
+          "type": "string",
+          "description": "UID or system identifier that granted access.",
+          "maxLength": 128
+        },
+        "grantedAt": {
+          "type": "integer",
+          "description": "Epoch timestamp in milliseconds."
+        }
+      },
+      "required": ["email", "role", "label", "grantedBy", "grantedAt"]
     }
   },
   "firestore": {
     "/books/{bookId}": {
       "schema": "Book",
-      "description": "Publicly readable catalog of Paper Wings Library books; writable only by the verified library owner."
+      "description": "Publicly readable catalog of Paper Wings Library books; writable only by the primary owner or authorized editors."
     },
     "/settings/store": {
       "schema": "StoreSettings",
-      "description": "Singleton public storefront settings document; readable by visitors, writable only by the verified library owner."
+      "description": "Singleton public storefront settings document; readable by visitors, writable only by the primary owner or authorized editors."
+    },
+    "/editors/{editorEmail}": {
+      "schema": "AuthorizedEditor",
+      "description": "Private roster of authorized Google publisher emails managed exclusively by the primary owner."
     }
   }
 }
