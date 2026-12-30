@@ -634,12 +634,24 @@ function renderBookCardHTML(book) {
   }
 
   const badgeText = book.badge ? book.badge : book.featured ? t('featuredTag') : '';
+  const showOwnerEdit = isPublisher() && !isVisitorPreview;
 
   return `
     <article class="group surface-card rounded-3xl border border-theme p-4 sm:p-5 flex flex-col transition-all hover:-translate-y-0.5 relative">
       ${
         badgeText
           ? `<span class="absolute top-6 start-6 z-20 px-2.5 py-1 rounded-full bg-burntOrange text-white text-[10px] font-bold uppercase tracking-wider shadow-sm">${escapeHTML(badgeText)}</span>`
+          : ''
+      }
+      ${
+        showOwnerEdit
+          ? `<button type="button" data-action="edit-book" data-id="${escapeHTML(book.id)}" title="${escapeHTML(t('editBookTitle'))}"
+              class="absolute top-6 end-6 z-20 inline-flex items-center gap-1.5 px-3 min-h-[36px] rounded-full surface-card border border-burntOrange/50 text-accent text-xs font-bold shadow-md hover:bg-burntOrange hover:text-white transition-all">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+              </svg>
+              <span>${escapeHTML(t('editBtn'))}</span>
+            </button>`
           : ''
       }
       <button type="button" data-action="open-detail" data-id="${escapeHTML(book.id)}" class="surface-section rounded-2xl p-5 mb-4 cursor-pointer flex items-center justify-center w-full text-start focus:outline-none focus:ring-2 focus:ring-burntOrange">
@@ -915,6 +927,12 @@ function updateOwnerVisibility() {
   if (editorsSection) {
     editorsSection.classList.toggle('hidden', publisherRole !== 'owner');
   }
+
+  renderCatalog();
+  if (activeDetailBookId) {
+    const activeBook = books.find((b) => b.id === activeDetailBookId);
+    if (activeBook) renderDetailModal(activeBook);
+  }
 }
 
 function setVisitorPreview(enable) {
@@ -1161,6 +1179,17 @@ function renderDetailModal(book) {
           class="min-h-[48px] px-4 rounded-xl surface-section border border-theme text-heading text-xs font-semibold hover:border-burntOrange transition-colors">
           ${escapeHTML(t('shareBook'))}
         </button>
+        ${
+          isPublisher() && !isVisitorPreview
+            ? `<button type="button" data-action="edit-book" data-id="${escapeHTML(book.id)}"
+                class="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-4 rounded-xl surface-accent-soft border border-burntOrange/50 text-accent text-xs font-bold hover:bg-burntOrange hover:text-white transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                </svg>
+                <span>${escapeHTML(t('editBtn'))}</span>
+              </button>`
+            : ''
+        }
       </div>
     </div>
   `;
@@ -1203,6 +1232,7 @@ function openAdminModal(tab = 'add') {
 
 function closeAdminModal() {
   document.getElementById('adminModal').classList.add('hidden');
+  document.getElementById('lastPublishedBanner')?.classList.add('hidden');
   document.body.classList.remove('overflow-hidden');
   resetAdminForm();
 }
@@ -1300,7 +1330,12 @@ function renderAdminList() {
             <button type="button" data-action="move-up" data-id="${escapeHTML(book.id)}" title="Move Up" class="w-8 h-8 rounded-lg surface-section text-heading text-xs font-bold border border-theme hover:border-burntOrange">↑</button>
             <button type="button" data-action="move-down" data-id="${escapeHTML(book.id)}" title="Move Down" class="w-8 h-8 rounded-lg surface-section text-heading text-xs font-bold border border-theme hover:border-burntOrange">↓</button>
             <button type="button" data-action="duplicate-book" data-id="${escapeHTML(book.id)}" class="px-2.5 h-8 rounded-lg surface-section text-body text-xs font-semibold hover:border-burntOrange border border-theme">${escapeHTML(t('duplicateBtn'))}</button>
-            <button type="button" data-action="edit-book" data-id="${escapeHTML(book.id)}" class="px-2.5 h-8 rounded-lg surface-section text-heading text-xs font-semibold hover:border-burntOrange border border-theme">${escapeHTML(t('editBtn'))}</button>
+            <button type="button" data-action="edit-book" data-id="${escapeHTML(book.id)}" class="inline-flex items-center gap-1 px-3 h-8 rounded-lg surface-accent-soft text-accent text-xs font-bold hover:bg-burntOrange hover:text-white border border-burntOrange/40 transition-colors">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+              </svg>
+              <span>${escapeHTML(t('editBtn'))}</span>
+            </button>
             ${
               isPending
                 ? `<button type="button" data-action="confirm-delete" data-id="${escapeHTML(book.id)}" class="px-2.5 h-8 rounded-lg bg-rose-600 text-white text-xs font-semibold">${escapeHTML(t('confirmBtn'))}</button>`
@@ -1314,9 +1349,30 @@ function renderAdminList() {
 }
 
 function editBook(bookId) {
+  if (!isPublisher()) {
+    openOwnerAuthModal();
+    return;
+  }
   const book = books.find((b) => b.id === bookId);
   if (!book) return;
+
+  closeDetailModal();
+
+  const adminModal = document.getElementById('adminModal');
+  if (adminModal.classList.contains('hidden')) {
+    pendingDeleteId = null;
+    pendingResetConfirm = false;
+    updateResetButtonUI();
+    populateCategorySelects();
+    renderCustomCategoriesList();
+    renderEditorsList();
+    renderAdminList();
+    adminModal.classList.remove('hidden');
+    document.body.classList.add('overflow-hidden');
+  }
+
   switchAdminTab('add');
+  document.getElementById('lastPublishedBanner')?.classList.add('hidden');
 
   const setVal = (id, val) => {
     const el = document.getElementById(id);
@@ -1357,6 +1413,10 @@ function editBook(bookId) {
   document.getElementById('adminFormTitle').textContent = t('editBookTitle');
   document.getElementById('adminSubmitBtn').textContent = t('updateBookBtn');
   document.getElementById('cancelEditBtn').classList.remove('hidden');
+
+  const modalBody = document.getElementById('adminModalBody');
+  if (modalBody) modalBody.scrollTo({ top: 0, behavior: 'smooth' });
+  document.getElementById('formTitle')?.focus();
 }
 
 function resetAdminForm() {
@@ -1696,6 +1756,8 @@ document.addEventListener('DOMContentLoaded', () => {
       showToast(t('toastDeleted'));
     } else if (action === 'remove-custom-cat') {
       await removeCustomCategory(trigger.getAttribute('data-name'));
+    } else if (action === 'open-catalog-tab') {
+      switchAdminTab('catalog');
     } else if (action === 'remove-editor') {
       const email = (trigger.getAttribute('data-email') || '').trim().toLowerCase();
       if (email && publisherRole === 'owner') {
@@ -1901,6 +1963,30 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       await saveBookToCloud(payload, Boolean(editId));
       resetAdminForm();
+      const banner = document.getElementById('lastPublishedBanner');
+      if (banner) {
+        banner.innerHTML = `
+          <div class="min-w-0 flex-1">
+            <p class="text-xs font-bold text-emerald-700 dark:text-emerald-300">${escapeHTML(editId ? t('toastUpdated') : t('toastSaved'))}</p>
+            <p class="text-xs text-heading font-semibold truncate mt-0.5">${escapeHTML(payload.title)}</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" data-action="edit-book" data-id="${escapeHTML(payload.id)}"
+              class="inline-flex items-center gap-1.5 px-3.5 min-h-[38px] rounded-xl btn-primary text-xs font-bold shadow-sm">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+              </svg>
+              <span>${escapeHTML(t('editBtn'))}</span>
+            </button>
+            <button type="button" data-action="open-catalog-tab"
+              class="px-3 min-h-[38px] rounded-xl surface-card border border-theme text-heading text-xs font-semibold hover:border-burntOrange">
+              ${escapeHTML(t('tabCatalog'))}
+            </button>
+          </div>
+        `;
+        banner.classList.remove('hidden');
+        document.getElementById('adminModalBody')?.scrollTo({ top: 0, behavior: 'smooth' });
+      }
       showToast(editId ? t('toastUpdated') : t('toastSaved'));
     } catch {
       showToast('Could not save book. Please check fields and permissions.');
