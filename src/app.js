@@ -1288,7 +1288,8 @@ function openAdminModal(tab = 'add') {
   populateCategorySelects();
   renderCustomCategoriesList();
   renderEditorsList();
-  updateCoverPreview();
+  resetAdminForm();
+  document.getElementById('lastPublishedBanner')?.classList.add('hidden');
   renderAdminList();
   switchAdminTab(tab);
   document.getElementById('adminModal').classList.remove('hidden');
@@ -1484,10 +1485,20 @@ function editBook(bookId) {
   document.getElementById('adminFormTitle').textContent = t('editBookTitle');
   document.getElementById('adminSubmitBtn').textContent = t('updateBookBtn');
   document.getElementById('cancelEditBtn').classList.remove('hidden');
+  resetAutoFillInputs();
 
   const modalBody = document.getElementById('adminModalBody');
   if (modalBody) modalBody.scrollTo({ top: 0, behavior: 'smooth' });
   document.getElementById('formTitle')?.focus();
+}
+
+function resetAutoFillInputs() {
+  const urlInput = document.getElementById('amazonAutoFillInput');
+  if (urlInput) urlInput.value = '';
+  const pasteArea = document.getElementById('quickPasteTextarea');
+  if (pasteArea) pasteArea.value = '';
+  document.getElementById('quickPastePanel')?.classList.add('hidden');
+  setAutoFillStatus('', false);
 }
 
 function resetAdminForm() {
@@ -1501,7 +1512,7 @@ function resetAdminForm() {
   const discCheck = document.getElementById('formHasDiscount');
   if (discCheck) discCheck.checked = false;
   updateDiscountPreviews();
-  setAutoFillStatus('', false);
+  resetAutoFillInputs();
   updateCoverPreview();
 }
 
@@ -1524,11 +1535,20 @@ function setAutoFillStatus(msg, show = true) {
 
 function setFetchLoading(loading) {
   document.getElementById('fetchAmazonBtn').disabled = loading;
+  const pasteBtn = document.getElementById('extractPasteBtn');
+  if (pasteBtn) pasteBtn.disabled = loading;
   document.getElementById('fetchSpinner').classList.toggle('hidden', !loading);
   document.getElementById('fetchBtnText').textContent = loading ? t('fetchingBtn') : t('fetchDetailsBtn');
 }
 
-function applyExtractedBookData(data, meta) {
+function applyExtractedBookData(data, meta, { clearBefore = false } = {}) {
+  if (clearBefore && !document.getElementById('editBookId')?.value) {
+    document.getElementById('adminBookForm')?.reset();
+    document.getElementById('formCoverData').value = '';
+    const discCheck = document.getElementById('formHasDiscount');
+    if (discCheck) discCheck.checked = false;
+  }
+
   const setIf = (id, val) => {
     if (val) {
       const el = document.getElementById(id);
@@ -1546,17 +1566,28 @@ function applyExtractedBookData(data, meta) {
   setIf('formPaperbackPrice', data.paperbackPrice);
   setIf('formKindlePrice', data.kindlePrice);
 
-  if (meta?.url) {
-    if (meta.isKindleHint) setIf('formKindleUrl', meta.url);
-    else setIf('formPaperbackUrl', meta.url);
+  if (data.paperbackOriginalPrice || data.kindleOriginalPrice) {
+    setIf('formPaperbackOriginalPrice', data.paperbackOriginalPrice);
+    setIf('formKindleOriginalPrice', data.kindleOriginalPrice);
+    const discCheck = document.getElementById('formHasDiscount');
+    if (discCheck) discCheck.checked = true;
+  }
+  updateDiscountPreviews();
+
+  const targetUrl = meta?.url || sanitizeExternalUrl(data.detectedUrl || '');
+  if (targetUrl) {
+    if (meta?.isKindleHint) setIf('formKindleUrl', targetUrl);
+    else setIf('formPaperbackUrl', targetUrl);
+    const autoInput = document.getElementById('amazonAutoFillInput');
+    if (autoInput && !autoInput.value.trim()) autoInput.value = targetUrl;
   }
 
   const safeCover = sanitizeCoverUrl(data.coverUrl);
   if (safeCover) {
     document.getElementById('formCoverData').value = '';
     document.getElementById('formCoverUrl').value = safeCover;
-    updateCoverPreview();
   }
+  updateCoverPreview();
 
   if (data.categoryKey && BUILTIN_CATEGORIES.some((c) => c.key === data.categoryKey)) {
     document.getElementById('formCategory').value = data.categoryKey;
@@ -1595,8 +1626,11 @@ async function runAmazonAutoFill(isQuickPaste = false) {
       setAutoFillStatus(json.error || t('statusPartial'), true);
       return;
     }
-    applyExtractedBookData(json.data || {}, json.meta || null);
-    if (isQuickPaste || json.complete) {
+    applyExtractedBookData(json.data || {}, json.meta || null, { clearBefore: !isQuickPaste });
+    if (json.meta?.url && !isQuickPaste) {
+      document.getElementById('amazonAutoFillInput').value = json.meta.url;
+    }
+    if ((isQuickPaste && json.complete) || json.complete) {
       setAutoFillStatus(t('statusDone'), true);
     } else {
       setAutoFillStatus(t('statusPartial'), true);
