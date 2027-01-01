@@ -111,6 +111,63 @@ function getLowestPrice(book) {
   return prices.length ? Math.min(...prices) : Infinity;
 }
 
+function getDiscountPercent(originalPriceStr, currentPriceStr) {
+  const orig = parsePriceNumber(originalPriceStr);
+  const curr = parsePriceNumber(currentPriceStr);
+  if (orig === null || curr === null || orig <= 0 || curr <= 0 || curr >= orig) return null;
+  const pct = Math.round(((orig - curr) / orig) * 100);
+  return pct >= 1 && pct <= 99 ? pct : null;
+}
+
+function renderPriceWithDiscountHTML(currentPrice, originalPrice, sizeClass = '') {
+  const pct = getDiscountPercent(originalPrice, currentPrice);
+  if (pct !== null) {
+    return `
+      <span class="inline-flex items-center flex-wrap gap-1.5">
+        <strong class="text-emerald-600 dark:text-emerald-400 font-extrabold ${sizeClass}">${escapeHTML(currentPrice)}</strong>
+        <span class="line-through text-muted text-[11px]">${escapeHTML(originalPrice)}</span>
+        <span class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-[10px] font-extrabold leading-none" dir="ltr">-${pct}%</span>
+      </span>`;
+  }
+  return `<strong class="text-heading ${sizeClass}">${escapeHTML(currentPrice)}</strong>`;
+}
+
+function updateDiscountPreviews() {
+  const hasDiscount = Boolean(document.getElementById('formHasDiscount')?.checked);
+  const panel = document.getElementById('discountPricesPanel');
+  if (panel) panel.classList.toggle('hidden', !hasDiscount);
+
+  const pbEl = document.getElementById('pbDiscountPreview');
+  const kdEl = document.getElementById('kdDiscountPreview');
+  if (!pbEl || !kdEl) return;
+
+  if (!hasDiscount) {
+    pbEl.classList.add('hidden');
+    kdEl.classList.add('hidden');
+    return;
+  }
+
+  const pbCurr = document.getElementById('formPaperbackPrice')?.value.trim() || '';
+  const pbOrig = document.getElementById('formPaperbackOriginalPrice')?.value.trim() || '';
+  const pbPct = getDiscountPercent(pbOrig, pbCurr);
+  if (pbPct !== null) {
+    pbEl.innerHTML = renderPriceWithDiscountHTML(pbCurr, pbOrig, 'text-xs');
+    pbEl.classList.remove('hidden');
+  } else {
+    pbEl.classList.add('hidden');
+  }
+
+  const kdCurr = document.getElementById('formKindlePrice')?.value.trim() || '';
+  const kdOrig = document.getElementById('formKindleOriginalPrice')?.value.trim() || '';
+  const kdPct = getDiscountPercent(kdOrig, kdCurr);
+  if (kdPct !== null) {
+    kdEl.innerHTML = renderPriceWithDiscountHTML(kdCurr, kdOrig, 'text-xs');
+    kdEl.classList.remove('hidden');
+  } else {
+    kdEl.classList.add('hidden');
+  }
+}
+
 function getLocalizedTitle(book) {
   if (currentLang !== 'en') {
     const key = `title_${currentLang}`;
@@ -349,8 +406,10 @@ function buildBookDocPayload(raw, existing = null) {
     coverImage: sanitizeCoverUrl(raw.coverImage || ''),
     paperbackUrl: sanitizeExternalUrl(raw.paperbackUrl || ''),
     paperbackPrice: String(raw.paperbackPrice || '').trim().slice(0, 40),
+    paperbackOriginalPrice: String(raw.paperbackOriginalPrice || '').trim().slice(0, 40),
     kindleUrl: sanitizeExternalUrl(raw.kindleUrl || ''),
     kindlePrice: String(raw.kindlePrice || '').trim().slice(0, 40),
+    kindleOriginalPrice: String(raw.kindleOriginalPrice || '').trim().slice(0, 40),
     age: String(raw.age || '').trim().slice(0, 60),
     pages: String(raw.pages || '').trim().slice(0, 30),
     bookLang: String(raw.bookLang || '').trim().slice(0, 60),
@@ -620,15 +679,20 @@ function renderBookCardHTML(book) {
   let priceHTML = '';
   if (book.kindlePrice && book.paperbackPrice) {
     priceHTML = `
-      <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-        <span><span class="text-muted">${escapeHTML(t('kindle'))}</span> <strong class="text-heading">${escapeHTML(book.kindlePrice)}</strong></span>
-        <span class="text-muted">&bull;</span>
-        <span><span class="text-muted">${escapeHTML(t('paperback'))}</span> <strong class="text-heading">${escapeHTML(book.paperbackPrice)}</strong></span>
+      <div class="space-y-1 text-xs">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-muted">${escapeHTML(t('paperback'))}</span>
+          ${renderPriceWithDiscountHTML(book.paperbackPrice, book.paperbackOriginalPrice, 'text-sm')}
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-muted">${escapeHTML(t('kindle'))}</span>
+          ${renderPriceWithDiscountHTML(book.kindlePrice, book.kindleOriginalPrice, 'text-xs')}
+        </div>
       </div>`;
   } else if (book.paperbackPrice) {
-    priceHTML = `<div class="text-xs"><span class="text-muted">${escapeHTML(t('paperback'))}</span> <strong class="text-heading text-sm">${escapeHTML(book.paperbackPrice)}</strong></div>`;
+    priceHTML = `<div class="flex flex-wrap items-center gap-1.5 text-xs"><span class="text-muted">${escapeHTML(t('paperback'))}</span> ${renderPriceWithDiscountHTML(book.paperbackPrice, book.paperbackOriginalPrice, 'text-sm')}</div>`;
   } else if (book.kindlePrice) {
-    priceHTML = `<div class="text-xs"><span class="text-muted">${escapeHTML(t('kindle'))}</span> <strong class="text-heading text-sm">${escapeHTML(book.kindlePrice)}</strong></div>`;
+    priceHTML = `<div class="flex flex-wrap items-center gap-1.5 text-xs"><span class="text-muted">${escapeHTML(t('kindle'))}</span> ${renderPriceWithDiscountHTML(book.kindlePrice, book.kindleOriginalPrice, 'text-sm')}</div>`;
   } else {
     priceHTML = `<div class="text-xs text-muted">${escapeHTML(t('availableOnAmazon'))}</div>`;
   }
@@ -1116,6 +1180,7 @@ function renderDetailModal(book) {
   const hasBoth = Boolean(pbUrl && kdUrl);
   const activeUrl = activeDetailFormat === 'kindle' && kdUrl ? kdUrl : pbUrl || kdUrl || '#';
   const activePrice = activeDetailFormat === 'kindle' && kdUrl ? book.kindlePrice : book.paperbackPrice;
+  const activeOriginalPrice = activeDetailFormat === 'kindle' && kdUrl ? book.kindleOriginalPrice : book.paperbackOriginalPrice;
   const activeFormatLabel = activeDetailFormat === 'kindle' && kdUrl ? t('kindle') : t('paperback');
 
   const pills = [
@@ -1154,19 +1219,19 @@ function renderDetailModal(book) {
                   activeDetailFormat === 'paperback' ? 'border-burntOrange surface-accent-soft' : 'border-theme surface-elevated'
                 }">
                   <span class="block text-xs font-bold text-heading">${escapeHTML(t('paperback'))}</span>
-                  <span class="block text-sm font-bold text-accent mt-1">${escapeHTML(book.paperbackPrice || t('viewOnAmazon'))}</span>
+                  <span class="block text-sm font-bold mt-1">${book.paperbackPrice ? renderPriceWithDiscountHTML(book.paperbackPrice, book.paperbackOriginalPrice, 'text-sm') : `<span class="text-accent">${escapeHTML(t('viewOnAmazon'))}</span>`}</span>
                 </button>
                 <button type="button" data-action="select-format" data-format="kindle" class="p-3.5 rounded-2xl border-2 text-start transition-all min-h-[60px] ${
                   activeDetailFormat === 'kindle' ? 'border-burntOrange surface-accent-soft' : 'border-theme surface-elevated'
                 }">
                   <span class="block text-xs font-bold text-heading">${escapeHTML(t('kindle'))}</span>
-                  <span class="block text-sm font-bold text-accent mt-1">${escapeHTML(book.kindlePrice || t('viewOnAmazon'))}</span>
+                  <span class="block text-sm font-bold mt-1">${book.kindlePrice ? renderPriceWithDiscountHTML(book.kindlePrice, book.kindleOriginalPrice, 'text-sm') : `<span class="text-accent">${escapeHTML(t('viewOnAmazon'))}</span>`}</span>
                 </button>
               </div>
             </div>`
-          : `<div class="p-3.5 rounded-2xl surface-section border border-theme flex items-center justify-between">
+          : `<div class="p-3.5 rounded-2xl surface-section border border-theme flex flex-wrap items-center justify-between gap-2">
               <span class="text-xs font-semibold text-body">${escapeHTML(activeFormatLabel)}</span>
-              <span class="text-base font-bold text-heading">${escapeHTML(activePrice || t('availableOnAmazon'))}</span>
+              <span class="text-base font-bold">${activePrice ? renderPriceWithDiscountHTML(activePrice, activeOriginalPrice, 'text-base') : `<span class="text-heading">${escapeHTML(t('availableOnAmazon'))}</span>`}</span>
             </div>`
       }
 
@@ -1392,8 +1457,14 @@ function editBook(bookId) {
   document.getElementById('formFeatured').checked = Boolean(book.featured);
   setVal('formPaperbackUrl', book.paperbackUrl);
   setVal('formPaperbackPrice', book.paperbackPrice);
+  setVal('formPaperbackOriginalPrice', book.paperbackOriginalPrice);
   setVal('formKindleUrl', book.kindleUrl);
   setVal('formKindlePrice', book.kindlePrice);
+  setVal('formKindleOriginalPrice', book.kindleOriginalPrice);
+  const hasAnyOrig = Boolean((book.paperbackOriginalPrice && book.paperbackOriginalPrice.trim()) || (book.kindleOriginalPrice && book.kindleOriginalPrice.trim()));
+  const discCheck = document.getElementById('formHasDiscount');
+  if (discCheck) discCheck.checked = hasAnyOrig;
+  updateDiscountPreviews();
   setVal('formDescription', book.description);
 
   ['ar', 'fr', 'de', 'zh', 'hi'].forEach((lang) => {
@@ -1427,6 +1498,9 @@ function resetAdminForm() {
   document.getElementById('adminFormTitle').textContent = t('addNewBook');
   document.getElementById('adminSubmitBtn').textContent = t('publishBookBtn');
   document.getElementById('cancelEditBtn').classList.add('hidden');
+  const discCheck = document.getElementById('formHasDiscount');
+  if (discCheck) discCheck.checked = false;
+  updateDiscountPreviews();
   setAutoFillStatus('', false);
   updateCoverPreview();
 }
@@ -1934,6 +2008,7 @@ document.addEventListener('DOMContentLoaded', () => {
       localizedFields[`description_${lang}`] = document.getElementById(`formDesc_${lang}`)?.value.trim() || '';
     });
 
+    const hasDiscount = Boolean(document.getElementById('formHasDiscount')?.checked);
     const payload = buildBookDocPayload(
       {
         id: editId || undefined,
@@ -1951,8 +2026,10 @@ document.addEventListener('DOMContentLoaded', () => {
         coverImage: document.getElementById('formCoverData').value.trim() || document.getElementById('formCoverUrl').value.trim(),
         paperbackUrl: pbUrl,
         paperbackPrice: document.getElementById('formPaperbackPrice').value,
+        paperbackOriginalPrice: hasDiscount ? document.getElementById('formPaperbackOriginalPrice').value : '',
         kindleUrl: kdUrl,
         kindlePrice: document.getElementById('formKindlePrice').value,
+        kindleOriginalPrice: hasDiscount ? document.getElementById('formKindleOriginalPrice').value : '',
         ...localizedFields,
       },
       existing
@@ -2049,6 +2126,18 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (err) {
       handleFirestoreError(err, OperationType.CREATE, `editors/${email}`);
     }
+  });
+
+  // Discount toggle & live percentage preview listeners
+  document.getElementById('formHasDiscount')?.addEventListener('change', (e) => {
+    if (!e.target.checked) {
+      document.getElementById('formPaperbackOriginalPrice').value = '';
+      document.getElementById('formKindleOriginalPrice').value = '';
+    }
+    updateDiscountPreviews();
+  });
+  ['formPaperbackPrice', 'formPaperbackOriginalPrice', 'formKindlePrice', 'formKindleOriginalPrice'].forEach((id) => {
+    document.getElementById(id)?.addEventListener('input', updateDiscountPreviews);
   });
 
   // Escape key closes modals

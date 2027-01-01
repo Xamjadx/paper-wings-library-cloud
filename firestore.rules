@@ -99,7 +99,8 @@ service cloud.firestore {
     function isValidBook(data, bookId) {
       return data.keys().hasAll([
           'id', 'ownerId', 'title', 'author', 'category', 'description',
-          'coverImage', 'paperbackUrl', 'paperbackPrice', 'kindleUrl', 'kindlePrice',
+          'coverImage', 'paperbackUrl', 'paperbackPrice', 'paperbackOriginalPrice',
+          'kindleUrl', 'kindlePrice', 'kindleOriginalPrice',
           'age', 'pages', 'bookLang', 'isbn', 'published', 'badge',
           'featured', 'sortOrder',
           'title_ar', 'description_ar', 'title_fr', 'description_fr',
@@ -109,7 +110,8 @@ service cloud.firestore {
         ])
         && data.keys().hasOnly([
           'id', 'ownerId', 'title', 'author', 'category', 'description',
-          'coverImage', 'paperbackUrl', 'paperbackPrice', 'kindleUrl', 'kindlePrice',
+          'coverImage', 'paperbackUrl', 'paperbackPrice', 'paperbackOriginalPrice',
+          'kindleUrl', 'kindlePrice', 'kindleOriginalPrice',
           'age', 'pages', 'bookLang', 'isbn', 'published', 'badge',
           'featured', 'sortOrder',
           'title_ar', 'description_ar', 'title_fr', 'description_fr',
@@ -130,7 +132,9 @@ service cloud.firestore {
         && isOptionalHttpUrl(data.kindleUrl, 1000)
         && (data.paperbackUrl.size() > 0 || data.kindleUrl.size() > 0)
         && isBoundedString(data.paperbackPrice, 0, 40)
+        && isBoundedString(data.paperbackOriginalPrice, 0, 40)
         && isBoundedString(data.kindlePrice, 0, 40)
+        && isBoundedString(data.kindleOriginalPrice, 0, 40)
         && isBoundedString(data.age, 0, 60)
         && isBoundedString(data.pages, 0, 30)
         && isBoundedString(data.bookLang, 0, 60)
